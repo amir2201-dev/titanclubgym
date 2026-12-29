@@ -1,5 +1,6 @@
 'use client';
 import { createContext, useContext, useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { useAnimationFrame, useInView, useReducedMotion } from 'motion/react';
 import { LEN, SOL, dessiner, duree } from '@/lib/figure.mjs';
 import { chargerScene } from '@/lib/scene3d';
@@ -16,8 +17,8 @@ function battre(now) {
   const nombreux = actifs.size > 5; // beaucoup d'aperçus à l'écran : chacun est redessiné une image sur deux
   let i = 0;
   for (const f of actifs) {
-    f.temps.current += dt;
-    if (!nombreux || (i + tour) % 2 === 0) scene.rendre(f.ctx, f.anim, f.temps.current / duree(f.anim), f.sexe);
+    f.temps.current += dt * (f.reglages?.vitesse ?? 1);
+    if (!nombreux || f.reglages || (i + tour) % 2 === 0) scene.rendre(f.ctx, f.anim, f.temps.current / duree(f.anim), f.sexe, f.reglages?.angle);
     i += 1;
   }
   boucle = actifs.size ? requestAnimationFrame(battre) : 0;
@@ -30,7 +31,8 @@ function lancer() {
 
 // Aperçu animé d'un exercice : un personnage en 3D répète le mouvement en boucle, avec son matériel.
 // L'animation ne tourne que si l'aperçu est visible. Sans 3D disponible, on retombe sur un dessin en traits.
-export default function Figure({ anim, className = '', pause = false, label }) {
+export default function Figure({ anim, className = '', pause = false, label, loupe = false, reglages = null }) {
+  const [ouverte, setOuverte] = useState(false);
   const sexe = useContext(ProfilContext);
   const box = useRef(null);
   const toile = useRef(null);
@@ -52,15 +54,15 @@ export default function Figure({ anim, className = '', pause = false, label }) {
   useEffect(() => {
     if (mode !== '3d' || !toile.current) return;
     const c = toile.current;
-    const cote = Math.min(384, Math.max(96, Math.round(c.clientWidth * Math.min(window.devicePixelRatio || 1, 2))));
+    const cote = Math.min(512, Math.max(96, Math.round(c.clientWidth * Math.min(window.devicePixelRatio || 1, 2))));
     if (c.width !== cote) { c.width = cote; c.height = cote; }
-    const f = { ctx: c.getContext('2d'), anim, sexe, temps };
-    scene.rendre(f.ctx, anim, calme ? 0.25 : temps.current / duree(anim), sexe);
+    const f = { ctx: c.getContext('2d'), anim, sexe, temps, reglages };
+    scene.rendre(f.ctx, anim, calme ? 0.25 : temps.current / duree(anim), sexe, reglages?.angle);
     if (!visible || pause || calme) return;
     actifs.add(f);
     lancer();
     return () => { actifs.delete(f); };
-  }, [mode, anim, sexe, visible, pause, calme]);
+  }, [mode, anim, sexe, visible, pause, calme, reglages]);
 
   // ----- version de secours en traits -----
   const loin = useRef(null), pres = useRef(null), acc = useRef(null), tete = useRef(null);
@@ -76,9 +78,18 @@ export default function Figure({ anim, className = '', pause = false, label }) {
   });
   const d0 = mode === 'traits' ? dessiner(anim, 0.25) : null;
 
+  const Balise = loupe ? 'button' : 'span';
   return (
-    <span ref={box} className={`fig ${className}`} role="img" aria-label={label ? `Aperçu : ${label}` : 'Aperçu de l’exercice'}>
+    <Balise
+      ref={box}
+      className={`fig ${className}${loupe ? ' fig-loupe' : ''}`}
+      {...(loupe
+        ? { type: 'button', onClick: () => setOuverte(true), 'aria-label': `Agrandir l’aperçu${label ? ` : ${label}` : ''}` }
+        : { role: 'img', 'aria-label': label ? `Aperçu : ${label}` : 'Aperçu de l’exercice' })}
+    >
       {mode === '3d' && <canvas ref={toile} aria-hidden />}
+      {loupe && <i className="fig-plus" aria-hidden>⤢</i>}
+      {ouverte && <Loupe anim={anim} label={label} sexe={sexe} onClose={() => setOuverte(false)} />}
       {d0 && (
         <svg viewBox="0 0 120 120" aria-hidden>
           <path className="fig-sol" d={`M10 ${SOL + 3.5}H110`} />
@@ -88,6 +99,59 @@ export default function Figure({ anim, className = '', pause = false, label }) {
           <circle className="fig-tete" ref={tete} cx={d0.tete[0].toFixed(1)} cy={d0.tete[1].toFixed(1)} r={LEN.tete} />
         </svg>
       )}
-    </span>
+    </Balise>
+  );
+}
+
+const ANGLES = [['Profil', 0], ['Trois-quarts', 0.56], ['Face', 1.35], ['Dos', -2.2]];
+
+// Grand aperçu : on peut ralentir le mouvement et tourner autour du personnage (glisser, ou boutons d'angle).
+function Loupe({ anim, label, sexe, onClose }) {
+  const [lent, setLent] = useState(true);
+  const [angle, setAngle] = useState(0.56);
+  const reglages = useRef({ vitesse: 0.45, angle: 0.56 }).current;
+  reglages.vitesse = lent ? 0.45 : 1;
+  reglages.angle = angle;
+  const prise = useRef(null);
+
+  useEffect(() => {
+    // tant que la loupe est ouverte, le clavier ne pilote pas la séance derrière
+    const key = (e) => { e.stopImmediatePropagation(); if (e.key === 'Escape') onClose(); };
+    window.addEventListener('keydown', key, true);
+    return () => window.removeEventListener('keydown', key, true);
+  }, [onClose]);
+
+  const glisser = {
+    onPointerDown: (e) => { prise.current = { x: e.clientX, a: angle }; e.currentTarget.setPointerCapture(e.pointerId); },
+    onPointerMove: (e) => { if (prise.current) setAngle(prise.current.a + (e.clientX - prise.current.x) * 0.012); },
+    onPointerUp: () => { prise.current = null; },
+    onPointerCancel: () => { prise.current = null; },
+  };
+
+  return createPortal(
+    <ProfilContext.Provider value={sexe}>
+      <div className="loupe" data-lenis-prevent role="dialog" aria-modal="true" aria-label={label ? `Aperçu : ${label}` : 'Aperçu'} onClick={(e) => { e.stopPropagation(); if (e.target === e.currentTarget) onClose(); }}>
+        <div className="loupe-in">
+          <button className="sheet-x" onClick={onClose} aria-label="Fermer">✕</button>
+          {label && <h3>{label}</h3>}
+          <div className="loupe-vue" {...glisser}>
+            <Figure anim={anim} className="fig-grand" label={label} reglages={reglages} />
+            <span className="loupe-aide">⇆ Glisse pour tourner autour</span>
+          </div>
+          <div className="loupe-cmd">
+            <div className="chips" role="group" aria-label="Angle de vue">
+              {ANGLES.map(([t, a]) => (
+                <button key={t} className={Math.abs(angle - a) < 0.02 ? 'on' : ''} onClick={() => setAngle(a)}>{t}</button>
+              ))}
+            </div>
+            <div className="chips" role="group" aria-label="Vitesse">
+              <button className={lent ? 'on' : ''} aria-pressed={lent} onClick={() => setLent(true)}>Ralenti</button>
+              <button className={!lent ? 'on' : ''} aria-pressed={!lent} onClick={() => setLent(false)}>Vitesse réelle</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </ProfilContext.Provider>,
+    document.body,
   );
 }

@@ -259,7 +259,7 @@ export default function Espace() {
               <ol className="exos">
                 {ouvert.exercices.map((ex, i) => (
                   <li key={i}>
-                    <Figure anim={ex.anim} className="fig-row" label={ex.nom} />
+                    <Figure anim={ex.anim} className="fig-row" label={ex.nom} loupe />
                     <div>
                       <i>{String(i + 1).padStart(2, '0')}</i>
                       <b>{ex.nom}</b>
