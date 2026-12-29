@@ -11,6 +11,21 @@ export const ProfilContext = createContext('H');
 // Un seul chef d'orchestre pour tous les aperçus visibles : une boucle, une scène 3D partagée.
 const actifs = new Set();
 let scene = null, boucle = 0, dernier = 0, tour = 0;
+
+// Un seul message par page vers le journal de diagnostic (voir app/api/diag) : 3D démarrée, ou raison de l'échec.
+let signale = false;
+function signaler(etat, detail) {
+  if (signale || typeof window === 'undefined') return;
+  signale = true;
+  let carte = 'inconnue';
+  try {
+    const gl = document.createElement('canvas').getContext('webgl2') || document.createElement('canvas').getContext('webgl');
+    const ext = gl?.getExtension('WEBGL_debug_renderer_info');
+    carte = gl ? (ext ? gl.getParameter(ext.UNMASKED_RENDERER_WEBGL) : 'webgl sans détail') : 'PAS DE WEBGL';
+  } catch (e) { carte = `erreur webgl : ${e}`; }
+  const corps = JSON.stringify({ etat, detail: String(detail || '').slice(0, 200), carte, version: process.env.NEXT_PUBLIC_BUILD, navigateur: navigator.userAgent.slice(0, 120) });
+  fetch('/api/diag', { method: 'POST', body: corps, keepalive: true }).catch(() => {});
+}
 function battre(now) {
   const dt = Math.min(now - dernier, 60) / 1000;
   dernier = now; tour += 1;
@@ -44,8 +59,8 @@ export default function Figure({ anim, className = '', pause = false, label, lou
   useEffect(() => {
     let vivant = true;
     chargerScene()
-      .then((s) => { scene = s; if (typeof window !== 'undefined') window.__titanScene = s; if (vivant) setMode('3d'); })
-      .catch(() => { if (vivant) setMode('traits'); });
+      .then((s) => { scene = s; if (typeof window !== 'undefined') window.__titanScene = s; signaler('3d ok'); if (vivant) setMode('3d'); })
+      .catch((e) => { signaler('3d en panne', e?.message || e); if (vivant) setMode('traits'); });
     return () => { vivant = false; };
   }, []);
 
@@ -90,6 +105,7 @@ export default function Figure({ anim, className = '', pause = false, label, lou
       {mode === '3d' && <canvas ref={toile} aria-hidden />}
       {loupe && <i className="fig-plus" aria-hidden>⤢</i>}
       {ouverte && <Loupe anim={anim} label={label} sexe={sexe} onClose={() => setOuverte(false)} />}
+      {d0 && <i className="fig-secours" title="La 3D n’a pas pu démarrer sur ce navigateur : aperçu simplifié.">2D</i>}
       {d0 && (
         <svg viewBox="0 0 120 120" aria-hidden>
           <path className="fig-sol" d={`M10 ${SOL + 3.5}H110`} />

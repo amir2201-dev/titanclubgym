@@ -32,6 +32,7 @@ function TopBar({ membre, onLogout }) {
         <span><b>TITAN</b><small>ESPACE ADHÉRENT</small></span>
       </a>
       <div className="esp-top-r">
+        <span className="esp-ver" title="Date de cette version du site">version {process.env.NEXT_PUBLIC_BUILD}</span>
         <a href="/">← Le site</a>
         {membre && <button onClick={onLogout}>Se déconnecter</button>}
       </div>

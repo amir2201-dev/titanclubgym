@@ -770,3 +770,10 @@ ul { list-style: none; }
 .fig-grand { width: min(100%, 62svh); margin: 0 auto; border-radius: 26px; border-color: rgba(61, 255, 134, .35); pointer-events: none; }
 .loupe-aide { position: absolute; left: 50%; top: 12px; transform: translateX(-50%); padding: 7px 14px; border-radius: 999px; background: rgba(10, 10, 10, .72); border: 1px solid var(--line); font-size: 12.5px; font-weight: 600; color: #d4d4d4; white-space: nowrap; pointer-events: none; }
 .loupe-cmd { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; margin-top: 16px; }
+.esp-ver { font-size: 11.5px; font-weight: 600; color: var(--muted); white-space: nowrap; }
+.fig { position: relative; }
+.fig-secours { position: absolute; left: 6px; top: 6px; padding: 2px 7px; border-radius: 999px; background: var(--yellow); color: #171200; font-style: normal; font-size: 10.5px; font-weight: 800; }
+@media (max-width: 520px) { .esp-ver { display: none; } }
+
+/* fond des aperçus : plus clair, pour faire ressortir le personnage en aplats (style illustration) */
+.fig { background: radial-gradient(90% 70% at 50% 100%, rgba(61, 255, 134, .2), transparent 70%), linear-gradient(#2a3350, #1b2136); border-color: #333c5c; }
