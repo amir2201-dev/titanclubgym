@@ -203,7 +203,7 @@ export default function Player({ prog, onFinish, onClose }) {
                 exit={{ opacity: 0, y: -18 }}
                 transition={{ duration: 0.28 }}
               >
-                <Figure anim={apercu.anim} className="fig-pl" label={apercu.nom} pause={!st.running && st.phase !== 'pret'} loupe />
+                <Figure anim={apercu.anim} className="fig-pl" label={apercu.nom} pause={!st.running && st.phase !== 'pret'} loupe taille="m" />
                 <div className="pl-title-txt">
                 <small>
                   {st.phase === 'pret'

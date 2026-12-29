@@ -29,6 +29,16 @@ npm start
 - `lib/server/programmes.js` : programmes de l'espace adhérent (restent côté serveur).
 - `public/img/` : photos, affiches, vidéo.
 
+## Aperçus des exercices
+
+Les personnages animés sont des planches d'images fabriquées à l'avance dans `public/apercus/`, donc le site n'a besoin d'aucune 3D dans le navigateur. Après avoir modifié un mouvement (`lib/figure.mjs`) ou l'apparence des personnages (`lib/scene3d.js`), relancer :
+
+```bash
+npm run apercus
+```
+
+Cela demande Google Chrome sur la machine (chemin modifiable avec `CHROME_PATH`).
+
 ## Espace adhérent
 
 La connexion (matricule + nom) est vérifiée sur le serveur auprès de la feuille Google de la salle. Les programmes ne sont envoyés qu'après une connexion valide. Six essais ratés bloquent pendant dix minutes.

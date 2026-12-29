@@ -777,3 +777,10 @@ ul { list-style: none; }
 
 /* fond des aperçus : plus clair, pour faire ressortir le personnage en aplats (style illustration) */
 .fig { background: radial-gradient(90% 70% at 50% 100%, rgba(61, 255, 134, .2), transparent 70%), linear-gradient(#2a3350, #1b2136); border-color: #333c5c; }
+
+/* aperçus en planches d'images : l'image du personnage, et le sol dessiné par la page */
+.fig::before { content: ''; position: absolute; left: 2.6%; width: 94.8%; top: 85%; height: 16%; border-radius: 50%; background: rgba(24, 34, 54, .92); box-shadow: inset 0 0 0 1.5px rgba(61, 255, 134, .42); }
+.fig-img { position: absolute; inset: 0; background-repeat: no-repeat; }
+.fig canvas { position: relative; }
+.loupe-vue.tourne { cursor: grab; }
+.loupe-vue { cursor: default; }
