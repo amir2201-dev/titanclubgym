@@ -3,7 +3,21 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import Login from '../Login';
 import { EASE, IconArrow } from '../ui';
+import Figure from './Figure';
 import Player, { fmt } from './Player';
+
+const NIVEAUX = { 'Débutant': 1, 'Intermédiaire': 2, 'Avancé': 3 };
+
+// Jauge de niveau : 1, 2 ou 3 barres allumées. « Tous niveaux » : les trois en clair.
+function Niveau({ niveau }) {
+  const n = NIVEAUX[niveau] || 0;
+  return (
+    <span className={`niv niv-${n}`}>
+      <span className="niv-bars" aria-hidden>{[1, 2, 3].map((i) => <i key={i} className={n === 0 || i <= n ? 'on' : ''} />)}</span>
+      {niveau}
+    </span>
+  );
+}
 
 const cleHisto = (mat) => `titanSeances:${mat}`;
 const lireHisto = (mat) => {
@@ -28,6 +42,7 @@ function TopBar({ membre, onLogout }) {
 export default function Espace() {
   const [etat, setEtat] = useState({ statut: 'chargement' });
   const [filtre, setFiltre] = useState('Tous');
+  const [niv, setNiv] = useState('Tous');
   const [ouvert, setOuvert] = useState(null); // programme affiché
   const [seance, setSeance] = useState(null); // programme en cours
   const [histo, setHisto] = useState([]);
@@ -90,7 +105,10 @@ export default function Espace() {
   }
 
   const { membre, abo, programmes } = etat;
-  const liste = filtre === 'Tous' ? programmes : programmes.filter((p) => p.objectif === filtre);
+  const liste = programmes.filter(
+    (p) => (filtre === 'Tous' || p.objectif === filtre) && (niv === 'Tous' || p.niveau === niv || p.niveau === 'Tous niveaux'),
+  );
+  const series = (p) => p.exercices.reduce((a, e) => a + e.series, 0);
   const total = histo.reduce((a, h) => a + h.sec, 0);
   const faits = (id) => histo.filter((h) => h.id === id).length;
 
@@ -114,10 +132,19 @@ export default function Espace() {
 
         <div className="esp-head">
           <h2>Tes programmes</h2>
-          <div className="chips">
-            {objectifs.map((o) => (
-              <button key={o} className={filtre === o ? 'on' : ''} onClick={() => setFiltre(o)}>{o}</button>
-            ))}
+          <div className="esp-filtres">
+            <div className="chips" role="group" aria-label="Objectif">
+              <small>Objectif</small>
+              {objectifs.map((o) => (
+                <button key={o} className={filtre === o ? 'on' : ''} aria-pressed={filtre === o} onClick={() => setFiltre(o)}>{o}</button>
+              ))}
+            </div>
+            <div className="chips" role="group" aria-label="Niveau">
+              <small>Niveau</small>
+              {['Tous', 'Débutant', 'Intermédiaire', 'Avancé'].map((o) => (
+                <button key={o} className={niv === o ? 'on' : ''} aria-pressed={niv === o} onClick={() => setNiv(o)}>{o}</button>
+              ))}
+            </div>
           </div>
         </div>
 
@@ -133,13 +160,25 @@ export default function Espace() {
                 transition={{ duration: 0.45, ease: EASE, delay: i * 0.04 }}
               >
                 <button className="prog-card" onClick={() => setOuvert(p)}>
-                  <span className="prog-tag">{p.objectif}</span>
-                  <h3>{p.titre}</h3>
-                  <p>{p.resume}</p>
+                  <span className="prog-top">
+                    <span className="prog-tag">{p.objectif}</span>
+                    <Niveau niveau={p.niveau} />
+                  </span>
+                  <span className="prog-body">
+                    <span className="prog-txt">
+                      <h3>{p.titre}</h3>
+                      <p>{p.resume}</p>
+                    </span>
+                    <Figure anim={p.exercices[p.vedette ?? 0].anim} className="fig-card" label={p.exercices[p.vedette ?? 0].nom} />
+                  </span>
+                  <span className="prog-muscles">
+                    {p.muscles.map((m) => <i key={m}>{m}</i>)}
+                  </span>
                   <span className="prog-meta">
                     <span><b>{p.minutes}</b> min</span>
                     <span><b>{p.exercices.length}</b> exercices</span>
-                    <span>{p.niveau}</span>
+                    <span><b>{series(p)}</b> séries</span>
+                    <span className="prog-mat">{p.materiel}</span>
                   </span>
                   <span className="prog-go">
                     {faits(p.id) > 0 ? `Fait ${faits(p.id)} fois · ` : ''}Voir les exercices <IconArrow />
@@ -149,6 +188,9 @@ export default function Espace() {
             ))}
           </AnimatePresence>
         </motion.ul>
+        {liste.length === 0 && (
+          <p className="esp-vide">Aucun programme pour ce choix. Essaie un autre objectif ou un autre niveau.</p>
+        )}
 
         {histo.length > 0 && (
           <section className="esp-histo">
@@ -181,15 +223,23 @@ export default function Espace() {
               onClick={(e) => e.stopPropagation()}
             >
               <button className="sheet-x" onClick={() => setOuvert(null)} aria-label="Fermer">✕</button>
-              <span className="prog-tag">{ouvert.objectif} · {ouvert.niveau}</span>
+              <span className="prog-top">
+                <span className="prog-tag">{ouvert.objectif}</span>
+                <Niveau niveau={ouvert.niveau} />
+              </span>
               <h2>{ouvert.titre}</h2>
               <p className="sheet-lead">{ouvert.resume}</p>
               <p className="sheet-rythme">{ouvert.rythme}</p>
+              <span className="prog-muscles">
+                {ouvert.muscles.map((m) => <i key={m}>{m}</i>)}
+                <i className="mat">{ouvert.materiel}</i>
+              </span>
               <ol className="exos">
                 {ouvert.exercices.map((ex, i) => (
                   <li key={i}>
-                    <i>{String(i + 1).padStart(2, '0')}</i>
+                    <Figure anim={ex.anim} className="fig-row" label={ex.nom} />
                     <div>
+                      <i>{String(i + 1).padStart(2, '0')}</i>
                       <b>{ex.nom}</b>
                       <small>{ex.conseil}</small>
                     </div>

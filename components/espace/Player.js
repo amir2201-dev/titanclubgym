@@ -2,6 +2,7 @@
 import { useEffect, useReducer, useRef } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { EASE } from '../ui';
+import Figure from './Figure';
 
 export const fmt = (s) => {
   const t = Math.max(0, Math.floor(s));
@@ -151,6 +152,8 @@ export default function Player({ prog, onFinish, onClose }) {
   const part = st.left !== null && st.total ? Math.max(0, st.left / st.total) : 1;
 
   const repos = st.phase === 'rest';
+  // aperçu animé : l'exercice en cours, ou le prochain pendant le repos
+  const apercu = st.phase === 'pret' ? prog.exercices[0] : repos && st.s >= ex.series - 1 && suivant ? suivant : ex;
 
   return (
     <motion.div
@@ -200,6 +203,8 @@ export default function Player({ prog, onFinish, onClose }) {
                 exit={{ opacity: 0, y: -18 }}
                 transition={{ duration: 0.28 }}
               >
+                <Figure anim={apercu.anim} className="fig-pl" label={apercu.nom} pause={!st.running && st.phase !== 'pret'} />
+                <div className="pl-title-txt">
                 <small>
                   {st.phase === 'pret'
                     ? `${prog.exercices.length} exercices · environ ${prog.minutes} min`
@@ -215,6 +220,7 @@ export default function Player({ prog, onFinish, onClose }) {
                       ? `Ensuite : ${st.s < ex.series - 1 ? `${ex.nom}, série ${st.s + 2}` : suivant?.nom}`
                       : ex.conseil}
                 </p>
+                </div>
               </motion.div>
             </AnimatePresence>
 
