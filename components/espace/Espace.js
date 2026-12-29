@@ -3,7 +3,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import Login from '../Login';
 import { EASE, IconArrow } from '../ui';
-import Figure from './Figure';
+import Figure, { ProfilContext } from './Figure';
 import Player, { fmt } from './Player';
 
 const NIVEAUX = { 'Débutant': 1, 'Intermédiaire': 2, 'Avancé': 3 };
@@ -43,6 +43,11 @@ export default function Espace() {
   const [etat, setEtat] = useState({ statut: 'chargement' });
   const [filtre, setFiltre] = useState('Tous');
   const [niv, setNiv] = useState('Tous');
+  const [profil, setProfil] = useState('H'); // H = homme, F = femme : personnage affiché et programmes mis en avant
+  useEffect(() => {
+    try { const v = localStorage.getItem('titanProfil'); if (v === 'H' || v === 'F') setProfil(v); } catch {}
+  }, []);
+  const choisirProfil = (v) => { setProfil(v); try { localStorage.setItem('titanProfil', v); } catch {} };
   const [ouvert, setOuvert] = useState(null); // programme affiché
   const [seance, setSeance] = useState(null); // programme en cours
   const [histo, setHisto] = useState([]);
@@ -105,14 +110,16 @@ export default function Espace() {
   }
 
   const { membre, abo, programmes } = etat;
-  const liste = programmes.filter(
-    (p) => (filtre === 'Tous' || p.objectif === filtre) && (niv === 'Tous' || p.niveau === niv || p.niveau === 'Tous niveaux'),
-  );
+  // les programmes conseillés pour le profil passent devant ; tous restent accessibles
+  const liste = programmes
+    .filter((p) => (filtre === 'Tous' || p.objectif === filtre) && (niv === 'Tous' || p.niveau === niv || p.niveau === 'Tous niveaux'))
+    .sort((a, b) => (b.pour === profil) - (a.pour === profil));
   const series = (p) => p.exercices.reduce((a, e) => a + e.series, 0);
   const total = histo.reduce((a, h) => a + h.sec, 0);
   const faits = (id) => histo.filter((h) => h.id === id).length;
 
   return (
+    <ProfilContext.Provider value={profil}>
     <div className="esp">
       <TopBar membre={membre} onLogout={logout} />
       <main className="esp-main">
@@ -129,6 +136,18 @@ export default function Espace() {
             <li><b>{Math.round(total / 60)}<small>min</small></b><span>d’entraînement au total</span></li>
           </ul>
         </motion.div>
+
+        <div className="profil" role="group" aria-label="Ton profil">
+          <span>Ton profil<small>Le personnage des aperçus et les programmes conseillés s’adaptent.</small></span>
+          <div className="profil-choix">
+            {[['H', 'Homme'], ['F', 'Femme']].map(([v, t]) => (
+              <button key={v} className={profil === v ? 'on' : ''} aria-pressed={profil === v} onClick={() => choisirProfil(v)}>
+                {profil === v && <motion.i layoutId="profil-pill" transition={{ type: 'spring', stiffness: 400, damping: 32 }} />}
+                <b>{t}</b>
+              </button>
+            ))}
+          </div>
+        </div>
 
         <div className="esp-head">
           <h2>Tes programmes</h2>
@@ -161,7 +180,10 @@ export default function Espace() {
               >
                 <button className="prog-card" onClick={() => setOuvert(p)}>
                   <span className="prog-top">
-                    <span className="prog-tag">{p.objectif}</span>
+                    <span className="prog-tags">
+                      <span className="prog-tag">{p.objectif}</span>
+                      {p.pour === profil && <span className="prog-tag reco">Conseillé pour toi</span>}
+                    </span>
                     <Niveau niveau={p.niveau} />
                   </span>
                   <span className="prog-body">
@@ -267,5 +289,6 @@ export default function Espace() {
         )}
       </AnimatePresence>
     </div>
+    </ProfilContext.Provider>
   );
 }
