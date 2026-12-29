@@ -31,13 +31,7 @@ npm start
 
 ## Aperçus des exercices
 
-Les personnages animés sont des planches d'images fabriquées à l'avance dans `public/apercus/`, donc le site n'a besoin d'aucune 3D dans le navigateur. Après avoir modifié un mouvement (`lib/figure.mjs`) ou l'apparence des personnages (`lib/scene3d.js`), relancer :
-
-```bash
-npm run apercus
-```
-
-Cela demande Google Chrome sur la machine (chemin modifiable avec `CHROME_PATH`).
+Les personnages animés sont dessinés en direct dans un canevas, sans 3D du navigateur, donc ils fonctionnent partout. Les mouvements se règlent dans `lib/figure.mjs` (positions des mains, des pieds, des hanches) et l'apparence des personnages dans `lib/dessin2d.mjs`.
 
 ## Espace adhérent
 

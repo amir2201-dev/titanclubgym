@@ -180,11 +180,9 @@ export default function Espace() {
                 transition={{ duration: 0.45, ease: EASE, delay: i * 0.04 }}
               >
                 <button className="prog-card" onClick={() => setOuvert(p)}>
+                  {p.pour === profil && <span className="prog-reco">Conseillé pour toi</span>}
                   <span className="prog-top">
-                    <span className="prog-tags">
-                      <span className="prog-tag">{p.objectif}</span>
-                      {p.pour === profil && <span className="prog-tag reco">Conseillé pour toi</span>}
-                    </span>
+                    <span className="prog-tag">{p.objectif}</span>
                     <Niveau niveau={p.niveau} />
                   </span>
                   <span className="prog-body">
@@ -195,7 +193,8 @@ export default function Espace() {
                     <Figure anim={p.exercices[p.vedette ?? 0].anim} className="fig-card" label={p.exercices[p.vedette ?? 0].nom} />
                   </span>
                   <span className="prog-muscles">
-                    {p.muscles.map((m) => <i key={m}>{m}</i>)}
+                    {p.muscles.slice(0, 3).map((m) => <i key={m}>{m}</i>)}
+                    {p.muscles.length > 3 && <i className="plus">+{p.muscles.length - 3}</i>}
                   </span>
                   <span className="prog-meta">
                     <span><b>{p.minutes}</b> min</span>
