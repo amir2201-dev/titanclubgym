@@ -23,7 +23,7 @@ export async function POST(request) {
   const essai = tMat && tNom && mat === tMat && nom.toLowerCase() === tNom.toLowerCase();
 
   let d;
-  if (essai) d = { ok: true, jours: 18, actif: true, formule: 'Compte d’essai', debut: '—', fin: '—' };
+  if (essai) d = { ok: true, jours: 18, actif: true, formule: 'Compte d’essai', debut: '', fin: '' };
   else try { d = await chercherAbonnement(mat, nom); } catch { return non('La salle ne répond pas. Réessaie dans un instant.', 502); }
 
   if (!d?.ok) {

@@ -347,19 +347,20 @@ ul { list-style: none; }
 /* abonnement */
 .abo { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, .8fr); gap: clamp(24px, 5vw, 80px); align-items: center; }
 .abo-res { display: grid; place-items: center; min-height: 300px; }
-.ring { position: relative; width: min(300px, 70vw); text-align: center; }
-.ring svg { width: 100%; transform: rotate(-90deg); overflow: visible; }
+.ring { position: relative; width: min(300px, 70vw); text-align: center; display: flex; flex-direction: column; align-items: center; }
+.ring > svg { display: block; width: 100%; transform: rotate(-90deg); overflow: visible; }
 .ring circle { fill: none; stroke: var(--line); stroke-width: 9; }
 .ring .arc { stroke: var(--neon); stroke-linecap: round; filter: drop-shadow(0 0 8px var(--neon)); }
 .ring.idle circle { stroke-dasharray: 3 11; stroke: #3a3a3a; }
-.ring.idle svg { animation: spin 40s linear infinite; }
+.ring.idle > svg { animation: spin 40s linear infinite; }
 @keyframes spin { to { transform: rotate(270deg); } }
 .ring-in { position: absolute; left: 0; right: 0; top: 0; aspect-ratio: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; }
 .ring-in b { font-family: var(--display); font-weight: 900; font-style: italic; font-size: clamp(80px, 10vw, 128px); line-height: .85; color: var(--neon); }
 .ring.fin .ring-in b { color: var(--red); }
 .ring.idle .ring-in b { color: #3a3a3a; }
-.ring-in span { font-size: 12.5px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
-.ring p { margin-top: 16px; color: #d4d4d4; font-size: 14.5px; }
+.ring-in > span { margin-top: 6px; font-size: 12.5px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+.ring p { margin-top: 18px; color: #d4d4d4; font-size: 14.5px; }
+.ring p b { display: block; font-family: var(--display); font-weight: 800; font-size: 22px; letter-spacing: .06em; text-transform: uppercase; color: var(--text); }
 .abo-msg { max-width: 340px; text-align: center; padding: 22px; border-radius: 20px; border: 1px solid rgba(255, 59, 92, .4); background: rgba(255, 59, 92, .07); color: #ffc9d2; }
 @media (max-width: 800px) { .abo { grid-template-columns: 1fr; } }
 
@@ -390,7 +391,7 @@ ul { list-style: none; }
 @media (max-width: 760px) { .foot { padding-bottom: 96px; } }
 
 @media (prefers-reduced-motion: reduce) {
-  .live.on i, .ring.idle svg { animation: none; }
+  .live.on i, .ring.idle > svg { animation: none; }
 }
 
 /* flèche pour remonter */

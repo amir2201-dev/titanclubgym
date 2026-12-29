@@ -76,7 +76,11 @@ export default function Login({ onSuccess, lien = true }) {
                 <b><CountUp to={d.jours} /></b>
                 <span>jour{d.jours > 1 ? 's' : ''} restant{d.jours > 1 ? 's' : ''}</span>
               </div>
-              <p>{d.actif ? `${d.formule} · du ${d.debut} au ${d.fin}` : 'Ton abonnement est terminé. Renouvelle-le à la réception !'}</p>
+              {d.actif ? (
+                <p><b>{d.formule}</b>{d.debut && d.fin ? `du ${d.debut} au ${d.fin}` : null}</p>
+              ) : (
+                <p>Ton abonnement est terminé. Renouvelle-le à la réception !</p>
+              )}
               {lien && (
                 <a className="btn" href="/espace">Ouvrir mes programmes <IconArrow /></a>
               )}
