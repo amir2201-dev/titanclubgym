@@ -191,7 +191,8 @@ ul { list-style: none; }
 .sec-head p { margin-top: 14px; color: var(--muted); font-size: clamp(15px, 1.3vw, 19px); }
 
 /* planning */
-.days { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 6px; margin-bottom: clamp(26px, 4vw, 50px); scrollbar-width: none; }
+/* la zone qui défile reçoit une marge intérieure : la lueur du jour choisi n'est plus coupée net */
+.days { display: flex; gap: 8px; overflow-x: auto; padding: 16px var(--pad) 20px; margin: -16px calc(var(--pad) * -1) calc(clamp(26px, 4vw, 50px) - 20px); scrollbar-width: none; }
 .days::-webkit-scrollbar { display: none; }
 .days button {
   position: relative; flex: none; display: flex; align-items: baseline; gap: 6px; padding: 13px 24px; border-radius: 999px;
@@ -200,7 +201,7 @@ ul { list-style: none; }
 }
 .days button:hover { color: var(--text); border-color: var(--green); }
 .days button.on { color: var(--ink); border-color: transparent; }
-.days .pill { position: absolute; inset: 0; border-radius: 999px; background: var(--neon); box-shadow: 0 0 30px rgba(61, 255, 134, .45); }
+.days .pill { position: absolute; inset: 0; border-radius: 999px; background: var(--neon); box-shadow: 0 0 0 4px rgba(61, 255, 134, .14), 0 6px 14px rgba(61, 255, 134, .22); }
 .days button > span:not(.pill), .days em { position: relative; }
 .days em { font-family: var(--body); font-style: normal; font-size: 10px; font-weight: 800; letter-spacing: .06em; color: var(--yellow); }
 .days button.on em { color: var(--ink); }
