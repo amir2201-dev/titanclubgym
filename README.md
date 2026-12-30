@@ -31,7 +31,7 @@ npm start
 
 ## Aperçus des exercices
 
-Les personnages animés sont dessinés en direct dans un canevas, sans 3D du navigateur, donc ils fonctionnent partout. Les mouvements se règlent dans `lib/figure.mjs` (positions des mains, des pieds, des hanches) et l'apparence des personnages dans `lib/dessin2d.mjs`.
+Les personnages animés sont décrits une seule fois (`composer` dans `lib/dessin2d.mjs`) puis dessinés par l'un de deux moteurs : three.js (`lib/scene3d.js`, vraie 3D avec ombres) quand le navigateur sait afficher de la 3D, sinon un canevas ordinaire (`peindre` dans `lib/dessin2d.mjs`), qui marche partout. Le grand aperçu indique lequel est utilisé (« 3D » ou « Dessin »). Les mouvements se règlent dans `lib/figure.mjs`.
 
 ## Espace adhérent
 

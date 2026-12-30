@@ -811,3 +811,5 @@ ul { list-style: none; }
 @media (max-width: 520px) { .prog-body { min-height: 0; } .prog-meta { flex-wrap: wrap; } }
 /* grand aperçu : fond uni plutôt que flouté, bien plus léger pour les navigateurs sans accélération graphique */
 .loupe { backdrop-filter: none; background: rgba(4, 6, 12, .93); }
+.loupe-moteur { position: absolute; right: 12px; bottom: 12px; padding: 4px 10px; border-radius: 999px; background: rgba(10, 10, 10, .72); border: 1px solid var(--line); font-size: 11.5px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); pointer-events: none; }
+.loupe-moteur.on { color: var(--neon); border-color: rgba(61, 255, 134, .4); }
