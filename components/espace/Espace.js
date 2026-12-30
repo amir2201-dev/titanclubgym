@@ -175,7 +175,9 @@ export default function Espace() {
           </div>
         </div>
 
-        <motion.ul className="progs-grid" layout>
+        {/* key={profil} : au changement de profil la liste est reposée d'un coup dans son nouvel ordre (fondu),
+            au lieu de faire glisser les cartes les unes par-dessus les autres */}
+        <motion.ul className="progs-grid" layout key={profil}>
           <AnimatePresence mode="popLayout">
             {liste.map((p, i) => (
               <motion.li
@@ -184,7 +186,7 @@ export default function Espace() {
                 initial={{ opacity: 0, y: 26 }}
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, scale: 0.94 }}
-                transition={{ duration: 0.45, ease: EASE, delay: i * 0.04 }}
+                transition={{ duration: 0.4, ease: EASE, delay: Math.min(i, 8) * 0.03 }}
               >
                 <button className="prog-card" onClick={() => setOuvert(p)}>
                   {p.pour === profil && <span className="prog-reco">Conseillé pour toi</span>}
