@@ -836,3 +836,13 @@ ul { list-style: none; }
 .loupe-compare { margin-top: 10px; }
 .loupe-compare button.on.faux { background: var(--red); border-color: var(--red); color: #fff; }
 .loupe-in { max-height: calc(100svh - 32px); overflow-y: auto; }
+
+/* ----- performance : plus de flou d'arrière-plan (recalculé à chaque image quand la page défile ou qu'une carte s'anime dessous) ----- */
+.btn.ghost, .nav.solid, .pano-hint, .arrow, .gal-card figcaption, .to-top, .esp-top, .sheet-bg, .loupe, .menu, .dock { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
+.nav { transition: background .3s; }
+.nav.solid { background: rgba(10, 10, 10, .94); }
+.esp-top { background: rgba(10, 10, 10, .95); }
+.sheet-bg { background: rgba(0, 0, 0, .84); }
+.to-top { background: rgba(14, 14, 14, .94); }
+.btn.ghost { background: rgba(10, 10, 10, .62); }
+.pano-hint, .arrow, .gal-card figcaption { background: rgba(10, 10, 10, .84); }

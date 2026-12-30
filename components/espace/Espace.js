@@ -3,7 +3,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import Login from '../Login';
 import { EASE, IconArrow } from '../ui';
-import Figure, { ProfilContext, useEtat3d } from './Figure';
+import Figure, { GelContext, ProfilContext, useEtat3d } from './Figure';
 import Player, { fmt } from './Player';
 
 const NIVEAUX = { 'Débutant': 1, 'Intermédiaire': 2, 'Avancé': 3 };
@@ -177,6 +177,7 @@ export default function Espace() {
 
         {/* key={profil} : au changement de profil la liste est reposée d'un coup dans son nouvel ordre (fondu),
             au lieu de faire glisser les cartes les unes par-dessus les autres */}
+        <GelContext.Provider value={Boolean(ouvert || seance)}>
         <motion.ul className="progs-grid" layout key={profil}>
           <AnimatePresence mode="popLayout">
             {liste.map((p, i) => (
@@ -219,6 +220,7 @@ export default function Espace() {
             ))}
           </AnimatePresence>
         </motion.ul>
+        </GelContext.Provider>
         {liste.length === 0 && (
           <p className="esp-vide">Aucun programme pour ce choix. Essaie un autre objectif ou un autre niveau.</p>
         )}

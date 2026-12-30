@@ -10,6 +10,8 @@ const duree = (anim) => { const a = catalogue[anim]; return a ? a.images / a.ips
 
 // Profil choisi par l'adhérent : 'H' (homme) ou 'F' (femme). Il décide du personnage affiché.
 export const ProfilContext = createContext('H');
+// Vrai quand une fenêtre (fiche programme, séance) recouvre la zone : ses aperçus cessent de bouger.
+export const GelContext = createContext(false);
 
 // ----- moteur 3D (three.js) -----
 // etat : 'attente' pendant le chargement, '3d' quand la scène est prête,
@@ -31,18 +33,28 @@ export function useEtat3d() {
 }
 
 // Un seul chef d'orchestre pour tous les aperçus visibles : une boucle d'animation pour toute la page.
+// Le grand aperçu est redessiné à chaque image de l'écran. Les vignettes se partagent un petit budget de temps :
+// chacune est redessinée au plus 30 fois par seconde (la cadence des mouvements), à tour de rôle,
+// et on s'arrête dès que le budget de l'image est dépensé. La page reste ainsi fluide quel que soit leur nombre.
 const actifs = new Set();
-let boucle = 0, dernier = 0, tour = 0;
+const BUDGET = 6, PAS = 30; // millisecondes
+let boucle = 0, dernier = 0, tourniquet = 0;
 function battre(now) {
-  const dt = Math.min(now - dernier, 60) / 1000;
-  dernier = now; tour += 1;
-  const nombreux = actifs.size > 6; // beaucoup de vignettes à l'écran : chacune est redessinée une image sur deux
+  const dt = Math.min(now - dernier, 100) / 1000;
+  dernier = now;
+  const vignettes = [];
   let seul = false; // grand aperçu ouvert : lui seul est animé, les vignettes derrière attendent
-  for (const f of actifs) if (f.prioritaire) seul = true;
-  let i = 0;
-  for (const f of actifs) {
-    if (!seul || f.prioritaire) f.avancer(dt, f.prioritaire || !nombreux || (i + tour) % 2 === 0);
-    i += 1;
+  for (const f of actifs) { if (f.prioritaire) { seul = true; f.avancer(dt, true); } else vignettes.push(f); }
+  if (!seul && vignettes.length) {
+    for (const f of vignettes) f.avancer(dt, false);
+    const debut = performance.now();
+    let n = 0;
+    while (n < vignettes.length && performance.now() - debut < BUDGET) {
+      const f = vignettes[(tourniquet + n) % vignettes.length];
+      if (now - f.vu >= PAS) { f.avancer(0, true); f.vu = now; }
+      n += 1;
+    }
+    tourniquet = (tourniquet + n) % vignettes.length;
   }
   boucle = actifs.size ? requestAnimationFrame(battre) : 0;
 }
@@ -53,14 +65,14 @@ function inscrire(f) {
 }
 
 // Affiche le mouvement en continu dans le canevas « toile ». « commande » (objet modifiable) donne la vitesse et l'angle de vue.
-function useDessin(toile, { anim, sexe, actif, calme, commande, prioritaire = false, cle }) {
+function useDessin(toile, { anim, sexe, actif, calme, commande, prioritaire = false, montre = true }) {
   const e3d = useEtat3d();
   const temps = useRef(0);
   const [pret, setPret] = useState(null); // « mouvement-profil » dont les fichiers 3D sont arrivés
   useEffect(() => { temps.current = 0; }, [anim]);
   useEffect(() => {
     const c = toile.current;
-    if (!c || e3d !== '3d') return;
+    if (!c || e3d !== '3d' || !montre) return; // les fichiers 3D ne sont demandés que lorsque l'aperçu arrive à l'écran
     const cote = Math.min(820, Math.max(120, Math.round(c.clientWidth * Math.min(window.devicePixelRatio || 1, 2))));
     if (c.width !== cote) { c.width = cote; c.height = cote; }
     const ctx = c.getContext('2d');
@@ -70,9 +82,9 @@ function useDessin(toile, { anim, sexe, actif, calme, commande, prioritaire = fa
     else setPret(`${anim}-${sexe}`);
     if (commande) commande.retracer = tracer;
     if (calme || !actif) return () => { vivant = false; };
-    const quitter = inscrire({ prioritaire, avancer: (dt, dessine) => { temps.current += dt * (commande?.vitesse ?? 1); if (dessine) tracer(); } });
+    const quitter = inscrire({ prioritaire, vu: 0, avancer: (dt, dessine) => { temps.current += dt * (commande?.vitesse ?? 1); if (dessine) tracer(); } });
     return () => { vivant = false; quitter(); };
-  }, [toile, anim, sexe, actif, calme, commande, prioritaire, cle, e3d]);
+  }, [toile, anim, sexe, actif, calme, commande, prioritaire, montre, e3d]);
   return e3d === '3d' && pret !== `${anim}-${sexe}` ? 'charge' : e3d;
 }
 
@@ -94,11 +106,12 @@ export default function Figure({ anim, className = '', pause = false, label, lou
   const sexe = useContext(ProfilContext);
   const box = useRef(null);
   const toile = useRef(null);
-  const visible = useInView(box, { margin: '120px' });
+  const gel = useContext(GelContext);
+  const visible = useInView(box, { margin: '60px' });
   const calme = useReducedMotion();
   const [ouverte, setOuverte] = useState(false);
 
-  const e3d = useDessin(toile, { anim, sexe, actif: visible && !pause && !ouverte, calme, cle: visible });
+  const e3d = useDessin(toile, { anim, sexe, actif: visible && !pause && !ouverte && !gel, calme, montre: visible });
 
   const Balise = loupe ? 'button' : 'span';
   return (
