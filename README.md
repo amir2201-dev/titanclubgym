@@ -21,7 +21,7 @@ npm start
 |---|---|
 | `SESSION_SECRET` | Obligatoire en ligne. Longue chaîne aléatoire qui signe la session des adhérents. |
 | `NEXT_PUBLIC_SITE_URL` | Adresse publique du site (sitemap, robots, llms.txt). Par défaut `https://titanclubgym.netlify.app`. |
-| `TITAN_TEST_LOGIN` | Facultatif, pour les essais en local seulement : `matricule:nom` (exemple `9999:Test`). Ne pas définir en ligne. |
+| `TITAN_TEST_LOGIN` | Facultatif : compte d’essai, sous la forme `matricule:nom`. Il ouvre l’espace adhérent sans passer par le fichier de la salle. À définir dans `.env.local` en local, et dans les variables d’environnement de l’hébergeur pour le site en ligne. Ne jamais l’écrire dans le code : le dépôt GitHub est public. |
 
 ## Où modifier le contenu
 
