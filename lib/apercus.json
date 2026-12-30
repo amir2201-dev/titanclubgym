@@ -1,0 +1,1686 @@
+{
+ "barbell-bench-press": {
+  "images": 108,
+  "ips": 30,
+  "vue": 0.96,
+  "muscles": [
+   [
+    "Chest",
+    1
+   ],
+   [
+    "Front Delts",
+    0.6
+   ],
+   [
+    "Triceps",
+    0.6
+   ]
+  ],
+  "erreurs": [
+   [
+    "flare",
+    "elbows",
+    "Elbows flare out"
+   ],
+   [
+    "half",
+    "chest",
+    "Only half of the way down"
+   ],
+   [
+    "hips",
+    "hips",
+    "Hips come off the bench"
+   ]
+  ]
+ },
+ "barbell-bent-over-row": {
+  "images": 96,
+  "ips": 30,
+  "vue": 0.93,
+  "muscles": [
+   [
+    "Upper Back",
+    1
+   ],
+   [
+    "Lats",
+    0.9
+   ],
+   [
+    "Rear Delts",
+    0.6
+   ],
+   [
+    "Biceps",
+    0.6
+   ],
+   [
+    "Traps",
+    0.5
+   ],
+   [
+    "Lower Back",
+    0.4
+   ]
+  ],
+  "erreurs": [
+   [
+    "back",
+    "back",
+    "Back rounds"
+   ],
+   [
+    "swing",
+    "back",
+    "Body jerks up"
+   ],
+   [
+    "half",
+    "elbows",
+    "Elbows stop too early"
+   ]
+  ]
+ },
+ "barbell-curl": {
+  "images": 96,
+  "ips": 30,
+  "vue": 0.73,
+  "muscles": [
+   [
+    "Biceps",
+    1
+   ],
+   [
+    "Forearms",
+    0.5
+   ]
+  ],
+  "erreurs": [
+   [
+    "swing",
+    "back",
+    "Body swings to help"
+   ],
+   [
+    "drift",
+    "elbows",
+    "Elbows drift forward"
+   ],
+   [
+    "wrists",
+    "wrists",
+    "Wrists bend back"
+   ]
+  ]
+ },
+ "barbell-hip-thrust": {
+  "images": 102,
+  "ips": 30,
+  "vue": 1.07,
+  "muscles": [
+   [
+    "Glutes",
+    1
+   ],
+   [
+    "Hamstrings",
+    0.7
+   ],
+   [
+    "Quads",
+    0.3
+   ],
+   [
+    "Core",
+    0.3
+   ]
+  ],
+  "erreurs": [
+   [
+    "half",
+    "hips",
+    "Hips stop too low"
+   ],
+   [
+    "arch",
+    "back",
+    "Lower back arches"
+   ],
+   [
+    "tempo",
+    "torso",
+    "Rushing the reps"
+   ]
+  ]
+ },
+ "barbell-overhead-press": {
+  "images": 102,
+  "ips": 30,
+  "vue": 0.73,
+  "muscles": [
+   [
+    "Front Delts",
+    1
+   ],
+   [
+    "Side Delts",
+    0.7
+   ],
+   [
+    "Triceps",
+    0.7
+   ],
+   [
+    "Traps",
+    0.3
+   ]
+  ],
+  "erreurs": [
+   [
+    "arch",
+    "back",
+    "Lower back arches"
+   ],
+   [
+    "half",
+    "elbows",
+    "Arms stop short"
+   ],
+   [
+    "front",
+    "arms",
+    "Weight drifts forward"
+   ]
+  ]
+ },
+ "barbell-squat": {
+  "images": 120,
+  "ips": 30,
+  "vue": 0.73,
+  "muscles": [
+   [
+    "Quads",
+    1
+   ],
+   [
+    "Glutes",
+    0.9
+   ],
+   [
+    "Adductors",
+    0.5
+   ],
+   [
+    "Lower Back",
+    0.4
+   ],
+   [
+    "Hamstrings",
+    0.35
+   ]
+  ],
+  "erreurs": [
+   [
+    "knees",
+    "knees",
+    "Knees cave in"
+   ],
+   [
+    "lean",
+    "torso",
+    "Chest falls forward"
+   ],
+   [
+    "half",
+    "hips",
+    "Squat is too shallow"
+   ]
+  ]
+ },
+ "barbell-stiff-leg-deadlifts": {
+  "images": 120,
+  "ips": 30,
+  "vue": 0.93,
+  "muscles": [
+   [
+    "Hamstrings",
+    1
+   ],
+   [
+    "Glutes",
+    0.9
+   ],
+   [
+    "Lower Back",
+    0.65
+   ],
+   [
+    "Adductors",
+    0.4
+   ],
+   [
+    "Forearms",
+    0.35
+   ],
+   [
+    "Upper Back",
+    0.3
+   ]
+  ],
+  "erreurs": [
+   [
+    "back",
+    "back",
+    "Back rounds"
+   ],
+   [
+    "squat",
+    "knees",
+    "Squatting instead of hinging"
+   ],
+   [
+    "over",
+    "back",
+    "Leaning back at the top"
+   ]
+  ]
+ },
+ "bodyweight-knee-push-ups": {
+  "images": 90,
+  "ips": 30,
+  "vue": 1.23,
+  "muscles": [
+   [
+    "Chest",
+    1
+   ],
+   [
+    "Triceps",
+    0.8
+   ],
+   [
+    "Front Delts",
+    0.7
+   ],
+   [
+    "Core",
+    0.4
+   ]
+  ],
+  "erreurs": [
+   [
+    "sag",
+    "hips",
+    "Hips sag"
+   ],
+   [
+    "pike",
+    "hips",
+    "Hips are too high"
+   ],
+   [
+    "half",
+    "elbows",
+    "Only half of the way down"
+   ]
+  ]
+ },
+ "bodyweight-russian-twist": {
+  "images": 90,
+  "ips": 30,
+  "vue": 0.79,
+  "muscles": [
+   [
+    "Obliques",
+    1
+   ],
+   [
+    "Core",
+    0.9
+   ],
+   [
+    "Hip Flexors",
+    0.4
+   ]
+  ],
+  "erreurs": [
+   [
+    "arms",
+    "torso",
+    "Only the arms move"
+   ],
+   [
+    "neck",
+    "neck",
+    "Head drops forward"
+   ],
+   [
+    "tempo",
+    "torso",
+    "Rushing the reps"
+   ]
+  ]
+ },
+ "bodyweight-squat": {
+  "images": 120,
+  "ips": 30,
+  "vue": 0.73,
+  "muscles": [
+   [
+    "Quads",
+    1
+   ],
+   [
+    "Glutes",
+    0.85
+   ],
+   [
+    "Adductors",
+    0.5
+   ],
+   [
+    "Hamstrings",
+    0.35
+   ]
+  ],
+  "erreurs": [
+   [
+    "knees",
+    "knees",
+    "Knees cave in"
+   ],
+   [
+    "heels",
+    "feet",
+    "Heels come off the floor"
+   ],
+   [
+    "back",
+    "back",
+    "Back rounds"
+   ]
+  ]
+ },
+ "burpee": {
+  "images": 132,
+  "ips": 30,
+  "vue": 1.07,
+  "muscles": [
+   [
+    "Quads",
+    1
+   ],
+   [
+    "Chest",
+    0.8
+   ],
+   [
+    "Front Delts",
+    0.7
+   ],
+   [
+    "Core",
+    0.7
+   ],
+   [
+    "Triceps",
+    0.6
+   ],
+   [
+    "Glutes",
+    0.7
+   ],
+   [
+    "Calves",
+    0.4
+   ]
+  ],
+  "erreurs": [
+   [
+    "back",
+    "back",
+    "Back rounds"
+   ],
+   [
+    "neck",
+    "neck",
+    "Head drops forward"
+   ],
+   [
+    "tempo",
+    "torso",
+    "Rushing the reps"
+   ]
+  ]
+ },
+ "cable-bar-pushdown": {
+  "images": 90,
+  "ips": 30,
+  "vue": 1.03,
+  "muscles": [
+   [
+    "Triceps",
+    1
+   ],
+   [
+    "Forearms",
+    0.25
+   ]
+  ],
+  "erreurs": [
+   [
+    "drift",
+    "elbows",
+    "Elbows drift forward"
+   ],
+   [
+    "lean",
+    "torso",
+    "Leaning on the weight"
+   ],
+   [
+    "half",
+    "elbows",
+    "Arms do not straighten"
+   ]
+  ]
+ },
+ "cable-pec-fly": {
+  "images": 102,
+  "ips": 30,
+  "vue": 0.61,
+  "muscles": [
+   [
+    "Chest",
+    1
+   ],
+   [
+    "Front Delts",
+    0.5
+   ]
+  ],
+  "erreurs": [
+   [
+    "bent",
+    "elbows",
+    "Elbows bend into a press"
+   ],
+   [
+    "slouch",
+    "back",
+    "Upper back slouches"
+   ],
+   [
+    "tempo",
+    "torso",
+    "Rushing the reps"
+   ]
+  ]
+ },
+ "cable-rope-face-pulls": {
+  "images": 96,
+  "ips": 30,
+  "vue": 0.96,
+  "muscles": [
+   [
+    "Rear Delts",
+    1
+   ],
+   [
+    "Upper Back",
+    0.8
+   ],
+   [
+    "Traps",
+    0.7
+   ],
+   [
+    "Biceps",
+    0.3
+   ]
+  ],
+  "erreurs": [
+   [
+    "low",
+    "elbows",
+    "Elbows drop"
+   ],
+   [
+    "swing",
+    "back",
+    "Leaning back to pull"
+   ],
+   [
+    "shrug",
+    "shoulders",
+    "Shoulders creep up to the ears"
+   ]
+  ]
+ },
+ "crunches": {
+  "images": 84,
+  "ips": 30,
+  "vue": 1.11,
+  "muscles": [
+   [
+    "Core",
+    1
+   ],
+   [
+    "Obliques",
+    0.3
+   ]
+  ],
+  "erreurs": [
+   [
+    "neck",
+    "neck",
+    "Pulling on the neck"
+   ],
+   [
+    "half",
+    "torso",
+    "Only half of the way"
+   ],
+   [
+    "tempo",
+    "torso",
+    "Rushing the reps"
+   ]
+  ]
+ },
+ "dumbbell-hammer-curl": {
+  "images": 96,
+  "ips": 30,
+  "vue": 0.73,
+  "muscles": [
+   [
+    "Biceps",
+    0.9
+   ],
+   [
+    "Forearms",
+    0.8
+   ]
+  ],
+  "erreurs": [
+   [
+    "swing",
+    "back",
+    "Body swings to help"
+   ],
+   [
+    "drift",
+    "elbows",
+    "Elbows drift forward"
+   ],
+   [
+    "wrists",
+    "wrists",
+    "Wrists bend back"
+   ]
+  ]
+ },
+ "dumbbell-incline-bench-press": {
+  "images": 102,
+  "ips": 30,
+  "vue": 0.96,
+  "muscles": [
+   [
+    "Chest",
+    0.9
+   ],
+   [
+    "Front Delts",
+    0.8
+   ],
+   [
+    "Triceps",
+    0.6
+   ]
+  ],
+  "erreurs": [
+   [
+    "flare",
+    "elbows",
+    "Elbows flare out"
+   ],
+   [
+    "half",
+    "chest",
+    "Only half of the way down"
+   ]
+  ]
+ },
+ "dumbbell-lateral-raise": {
+  "images": 96,
+  "ips": 30,
+  "vue": 0.73,
+  "muscles": [
+   [
+    "Side Delts",
+    1
+   ],
+   [
+    "Front Delts",
+    0.4
+   ],
+   [
+    "Traps",
+    0.4
+   ]
+  ],
+  "erreurs": [
+   [
+    "swing",
+    "back",
+    "Body swings to help"
+   ],
+   [
+    "high",
+    "shoulders",
+    "Arms go too high"
+   ],
+   [
+    "bent",
+    "elbows",
+    "Elbows bend too much"
+   ]
+  ]
+ },
+ "dumbbell-reverse-lunge": {
+  "images": 168,
+  "ips": 30,
+  "vue": 0.73,
+  "muscles": [
+   [
+    "Quads",
+    1
+   ],
+   [
+    "Glutes",
+    0.9
+   ],
+   [
+    "Hamstrings",
+    0.45
+   ],
+   [
+    "Adductors",
+    0.4
+   ],
+   [
+    "Calves",
+    0.3
+   ],
+   [
+    "Forearms",
+    0.3
+   ]
+  ],
+  "erreurs": [
+   [
+    "knees",
+    "knees",
+    "Knees cave in"
+   ],
+   [
+    "lean",
+    "torso",
+    "Torso tips over the front leg"
+   ],
+   [
+    "half",
+    "knees",
+    "Back knee stays too high"
+   ]
+  ]
+ },
+ "dumbbell-walking-lunges": {
+  "images": 156,
+  "ips": 30,
+  "vue": 0.73,
+  "muscles": [
+   [
+    "Quads",
+    1
+   ],
+   [
+    "Glutes",
+    0.9
+   ],
+   [
+    "Hamstrings",
+    0.45
+   ],
+   [
+    "Adductors",
+    0.4
+   ],
+   [
+    "Calves",
+    0.3
+   ],
+   [
+    "Forearms",
+    0.3
+   ]
+  ],
+  "erreurs": [
+   [
+    "knees",
+    "knees",
+    "Knees cave in"
+   ],
+   [
+    "lean",
+    "torso",
+    "Torso tips over the front leg"
+   ],
+   [
+    "slouch",
+    "back",
+    "Upper back slouches"
+   ]
+  ]
+ },
+ "elbow-side-plank": {
+  "images": 120,
+  "ips": 30,
+  "vue": 0.24,
+  "muscles": [
+   [
+    "Obliques",
+    1
+   ],
+   [
+    "Core",
+    0.9
+   ],
+   [
+    "Glutes",
+    0.4
+   ],
+   [
+    "Abductors",
+    0.5
+   ]
+  ],
+  "erreurs": [
+   [
+    "sag",
+    "hips",
+    "Hips drop"
+   ],
+   [
+    "roll",
+    "torso",
+    "Chest rolls forward"
+   ],
+   [
+    "neck",
+    "neck",
+    "Head drops forward"
+   ]
+  ]
+ },
+ "ez-bar-curl": {
+  "images": 96,
+  "ips": 30,
+  "vue": 0.73,
+  "muscles": [
+   [
+    "Biceps",
+    1
+   ],
+   [
+    "Forearms",
+    0.5
+   ]
+  ],
+  "erreurs": [
+   [
+    "swing",
+    "back",
+    "Body swings to help"
+   ],
+   [
+    "drift",
+    "elbows",
+    "Elbows drift forward"
+   ],
+   [
+    "wrists",
+    "wrists",
+    "Wrists bend back"
+   ]
+  ]
+ },
+ "forward-lunge": {
+  "images": 168,
+  "ips": 30,
+  "vue": 0.73,
+  "muscles": [
+   [
+    "Quads",
+    1
+   ],
+   [
+    "Glutes",
+    0.9
+   ],
+   [
+    "Hamstrings",
+    0.45
+   ],
+   [
+    "Adductors",
+    0.4
+   ],
+   [
+    "Calves",
+    0.3
+   ]
+  ],
+  "erreurs": [
+   [
+    "knees",
+    "knees",
+    "Knees cave in"
+   ],
+   [
+    "lean",
+    "torso",
+    "Torso tips over the front leg"
+   ],
+   [
+    "half",
+    "knees",
+    "Back knee stays too high"
+   ]
+  ]
+ },
+ "front-plank-on-elbows": {
+  "images": 120,
+  "ips": 30,
+  "vue": 1.19,
+  "muscles": [
+   [
+    "Core",
+    1
+   ],
+   [
+    "Front Delts",
+    0.4
+   ],
+   [
+    "Glutes",
+    0.3
+   ],
+   [
+    "Quads",
+    0.3
+   ]
+  ],
+  "erreurs": [
+   [
+    "sag",
+    "hips",
+    "Hips sag"
+   ],
+   [
+    "pike",
+    "hips",
+    "Hips are too high"
+   ],
+   [
+    "neck",
+    "neck",
+    "Head drops forward"
+   ]
+  ]
+ },
+ "incline-treadmill-walk": {
+  "images": 33,
+  "ips": 30,
+  "vue": 0.96,
+  "muscles": [
+   [
+    "Quads",
+    0.8
+   ],
+   [
+    "Glutes",
+    0.8
+   ],
+   [
+    "Hamstrings",
+    0.7
+   ],
+   [
+    "Calves",
+    0.9
+   ]
+  ],
+  "erreurs": [
+   [
+    "stride",
+    "feet",
+    "Foot lands too far in front"
+   ],
+   [
+    "slouch",
+    "back",
+    "Upper back slouches"
+   ]
+  ]
+ },
+ "indoor-cycling-spin-bike": {
+  "images": 22,
+  "ips": 30,
+  "vue": 1.15,
+  "muscles": [
+   [
+    "Quads",
+    1
+   ],
+   [
+    "Glutes",
+    0.8
+   ],
+   [
+    "Hamstrings",
+    0.7
+   ],
+   [
+    "Calves",
+    0.7
+   ],
+   [
+    "Hip Flexors",
+    0.5
+   ]
+  ],
+  "erreurs": [
+   [
+    "slouch",
+    "back",
+    "Upper back slouches"
+   ],
+   [
+    "knees",
+    "knees",
+    "Knees point outwards"
+   ],
+   [
+    "shrug",
+    "shoulders",
+    "Shoulders creep up to the ears"
+   ]
+  ]
+ },
+ "jump-rope": {
+  "images": 17,
+  "ips": 30,
+  "vue": 0.64,
+  "muscles": [
+   [
+    "Calves",
+    1
+   ],
+   [
+    "Quads",
+    0.5
+   ],
+   [
+    "Forearms",
+    0.5
+   ],
+   [
+    "Core",
+    0.3
+   ]
+  ],
+  "erreurs": [
+   [
+    "slouch",
+    "back",
+    "Upper back slouches"
+   ],
+   [
+    "tempo",
+    "torso",
+    "Rushing the reps"
+   ],
+   [
+    "lean",
+    "torso",
+    "Chest falls forward"
+   ]
+  ]
+ },
+ "lat-pulldown": {
+  "images": 102,
+  "ips": 30,
+  "vue": 0.9,
+  "muscles": [
+   [
+    "Lats",
+    1
+   ],
+   [
+    "Upper Back",
+    0.7
+   ],
+   [
+    "Biceps",
+    0.6
+   ],
+   [
+    "Rear Delts",
+    0.4
+   ],
+   [
+    "Forearms",
+    0.4
+   ],
+   [
+    "Traps",
+    0.3
+   ]
+  ],
+  "erreurs": [
+   [
+    "swing",
+    "back",
+    "Leaning far back"
+   ],
+   [
+    "half",
+    "elbows",
+    "Bar stops too high"
+   ],
+   [
+    "shrug",
+    "shoulders",
+    "Shoulders creep up to the ears"
+   ]
+  ]
+ },
+ "lying-straight-leg-raise": {
+  "images": 108,
+  "ips": 30,
+  "vue": 1.11,
+  "muscles": [
+   [
+    "Core",
+    1
+   ],
+   [
+    "Hip Flexors",
+    0.8
+   ]
+  ],
+  "erreurs": [
+   [
+    "arch",
+    "back",
+    "Lower back lifts off the floor"
+   ],
+   [
+    "neck",
+    "neck",
+    "Chin is pulled to the chest"
+   ],
+   [
+    "tempo",
+    "torso",
+    "Rushing the reps"
+   ]
+  ]
+ },
+ "machine-chest-press": {
+  "images": 102,
+  "ips": 30,
+  "vue": 0.9,
+  "muscles": [
+   [
+    "Chest",
+    1
+   ],
+   [
+    "Front Delts",
+    0.6
+   ],
+   [
+    "Triceps",
+    0.6
+   ]
+  ],
+  "erreurs": [
+   [
+    "half",
+    "elbows",
+    "Only half of the way"
+   ],
+   [
+    "off",
+    "back",
+    "Back leaves the pad"
+   ],
+   [
+    "neck",
+    "neck",
+    "Head drops forward"
+   ]
+  ]
+ },
+ "machine-leg-press": {
+  "images": 114,
+  "ips": 30,
+  "vue": 1.23,
+  "muscles": [
+   [
+    "Quads",
+    1
+   ],
+   [
+    "Glutes",
+    0.8
+   ],
+   [
+    "Adductors",
+    0.4
+   ],
+   [
+    "Hamstrings",
+    0.35
+   ]
+  ],
+  "erreurs": [
+   [
+    "knees",
+    "knees",
+    "Knees cave in"
+   ],
+   [
+    "half",
+    "knees",
+    "Only half of the way down"
+   ]
+  ]
+ },
+ "machine-seated-cable-row": {
+  "images": 96,
+  "ips": 30,
+  "vue": 1.07,
+  "muscles": [
+   [
+    "Upper Back",
+    1
+   ],
+   [
+    "Lats",
+    0.9
+   ],
+   [
+    "Rear Delts",
+    0.6
+   ],
+   [
+    "Biceps",
+    0.6
+   ],
+   [
+    "Traps",
+    0.5
+   ],
+   [
+    "Lower Back",
+    0.4
+   ]
+  ],
+  "erreurs": [
+   [
+    "swing",
+    "back",
+    "Leaning far back"
+   ],
+   [
+    "slouch",
+    "back",
+    "Upper back slouches"
+   ],
+   [
+    "shrug",
+    "shoulders",
+    "Shoulders creep up to the ears"
+   ]
+  ]
+ },
+ "mountain-climber": {
+  "images": 39,
+  "ips": 30,
+  "vue": 1.15,
+  "muscles": [
+   [
+    "Core",
+    1
+   ],
+   [
+    "Hip Flexors",
+    0.8
+   ],
+   [
+    "Front Delts",
+    0.5
+   ],
+   [
+    "Quads",
+    0.4
+   ]
+  ],
+  "erreurs": [
+   [
+    "pike",
+    "hips",
+    "Hips are too high"
+   ],
+   [
+    "neck",
+    "neck",
+    "Head drops forward"
+   ],
+   [
+    "tempo",
+    "torso",
+    "Rushing the reps"
+   ]
+  ]
+ },
+ "parallel-bar-dips": {
+  "images": 96,
+  "ips": 30,
+  "vue": 0.79,
+  "muscles": [
+   [
+    "Chest",
+    1
+   ],
+   [
+    "Triceps",
+    0.9
+   ],
+   [
+    "Front Delts",
+    0.6
+   ]
+  ],
+  "erreurs": [
+   [
+    "half",
+    "elbows",
+    "Only half of the way down"
+   ],
+   [
+    "shrug",
+    "shoulders",
+    "Shoulders creep up to the ears"
+   ],
+   [
+    "flare",
+    "elbows",
+    "Elbows flare out"
+   ]
+  ]
+ },
+ "pull-ups": {
+  "images": 102,
+  "ips": 30,
+  "vue": 0.67,
+  "muscles": [
+   [
+    "Lats",
+    1
+   ],
+   [
+    "Upper Back",
+    0.8
+   ],
+   [
+    "Biceps",
+    0.7
+   ],
+   [
+    "Rear Delts",
+    0.4
+   ],
+   [
+    "Forearms",
+    0.5
+   ],
+   [
+    "Traps",
+    0.3
+   ]
+  ],
+  "erreurs": [
+   [
+    "half",
+    "elbows",
+    "Chin stays below the bar"
+   ],
+   [
+    "kick",
+    "hips",
+    "Legs kick to help"
+   ],
+   [
+    "neck",
+    "neck",
+    "Chin reaches for the bar"
+   ]
+  ]
+ },
+ "push-up": {
+  "images": 90,
+  "ips": 30,
+  "vue": 1.23,
+  "muscles": [
+   [
+    "Chest",
+    1
+   ],
+   [
+    "Triceps",
+    0.8
+   ],
+   [
+    "Front Delts",
+    0.7
+   ],
+   [
+    "Core",
+    0.4
+   ]
+  ],
+  "erreurs": [
+   [
+    "sag",
+    "hips",
+    "Hips sag"
+   ],
+   [
+    "pike",
+    "hips",
+    "Hips are too high"
+   ],
+   [
+    "half",
+    "elbows",
+    "Only half of the way down"
+   ]
+  ]
+ },
+ "seated-leg-curl": {
+  "images": 102,
+  "ips": 30,
+  "vue": 0.9,
+  "muscles": [
+   [
+    "Hamstrings",
+    1
+   ],
+   [
+    "Calves",
+    0.3
+   ]
+  ],
+  "erreurs": [
+   [
+    "half",
+    "knees",
+    "Only half of the way"
+   ],
+   [
+    "lean",
+    "torso",
+    "Body leans forward to help"
+   ],
+   [
+    "tempo",
+    "torso",
+    "Rushing the reps"
+   ]
+  ]
+ },
+ "selectorized-overhead-press-machine": {
+  "images": 102,
+  "ips": 30,
+  "vue": 0.9,
+  "muscles": [
+   [
+    "Front Delts",
+    1
+   ],
+   [
+    "Side Delts",
+    0.7
+   ],
+   [
+    "Triceps",
+    0.7
+   ],
+   [
+    "Traps",
+    0.3
+   ]
+  ],
+  "erreurs": [
+   [
+    "arch",
+    "back",
+    "Lower back arches"
+   ],
+   [
+    "half",
+    "elbows",
+    "Arms stop short"
+   ],
+   [
+    "tempo",
+    "torso",
+    "Rushing the reps"
+   ]
+  ]
+ },
+ "standing-calf-raise-machine": {
+  "images": 84,
+  "ips": 30,
+  "vue": 1.07,
+  "muscles": [
+   [
+    "Calves",
+    1
+   ]
+  ],
+  "erreurs": [
+   [
+    "half",
+    "feet",
+    "Heels rise only half of the way"
+   ],
+   [
+    "soft",
+    "torso",
+    "Body rocks forward"
+   ],
+   [
+    "tempo",
+    "torso",
+    "Rushing the reps"
+   ]
+  ]
+ },
+ "standing-dumbbell-overhead-press": {
+  "images": 96,
+  "ips": 30,
+  "vue": 0.73,
+  "muscles": [
+   [
+    "Front Delts",
+    1
+   ],
+   [
+    "Side Delts",
+    0.7
+   ],
+   [
+    "Triceps",
+    0.7
+   ],
+   [
+    "Traps",
+    0.3
+   ]
+  ],
+  "erreurs": [
+   [
+    "arch",
+    "back",
+    "Lower back arches"
+   ],
+   [
+    "half",
+    "elbows",
+    "Arms stop short"
+   ],
+   [
+    "front",
+    "arms",
+    "Weight drifts forward"
+   ]
+  ]
+ },
+ "treadmill-run": {
+  "images": 22,
+  "ips": 30,
+  "vue": 0.96,
+  "muscles": [
+   [
+    "Quads",
+    1
+   ],
+   [
+    "Hamstrings",
+    0.9
+   ],
+   [
+    "Glutes",
+    0.8
+   ],
+   [
+    "Calves",
+    0.9
+   ],
+   [
+    "Hip Flexors",
+    0.5
+   ]
+  ],
+  "erreurs": [
+   [
+    "stride",
+    "feet",
+    "Foot lands too far in front"
+   ],
+   [
+    "slouch",
+    "back",
+    "Upper back slouches"
+   ],
+   [
+    "bounce",
+    "hips",
+    "Too much up and down"
+   ]
+  ]
+ },
+ "upright-stationary-bike": {
+  "images": 28,
+  "ips": 30,
+  "vue": 1.15,
+  "muscles": [
+   [
+    "Quads",
+    1
+   ],
+   [
+    "Glutes",
+    0.8
+   ],
+   [
+    "Hamstrings",
+    0.7
+   ],
+   [
+    "Calves",
+    0.7
+   ],
+   [
+    "Hip Flexors",
+    0.5
+   ]
+  ],
+  "erreurs": [
+   [
+    "slouch",
+    "back",
+    "Upper back slouches"
+   ],
+   [
+    "knees",
+    "knees",
+    "Knees point outwards"
+   ],
+   [
+    "shrug",
+    "shoulders",
+    "Shoulders creep up to the ears"
+   ]
+  ]
+ },
+ "walking-knee-hugs": {
+  "images": 162,
+  "ips": 30,
+  "vue": 0.96,
+  "muscles": [
+   [
+    "Glutes",
+    1
+   ],
+   [
+    "Hamstrings",
+    0.6
+   ],
+   [
+    "Calves",
+    0.5
+   ]
+  ],
+  "erreurs": [
+   [
+    "slouch",
+    "back",
+    "Upper back slouches"
+   ],
+   [
+    "tempo",
+    "torso",
+    "Rushing the reps"
+   ]
+  ]
+ }
+}

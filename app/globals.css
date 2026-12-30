@@ -823,3 +823,16 @@ ul { list-style: none; }
 .loupe-vue.fixe { cursor: default; }
 .esp-alerte { margin-top: 18px; padding: 16px 20px; border-radius: 18px; border: 1px dashed rgba(255, 210, 63, .55); background: rgba(255, 210, 63, .06); color: #e6e6e6; font-size: 14.5px; line-height: 1.55; }
 .esp-alerte b { color: var(--yellow); }
+
+/* ----- aperçus TalktoFit : muscles et erreurs fréquentes dans le grand aperçu ----- */
+.fig canvas + .fig-attente { z-index: 1; }
+.loupe-etat { position: absolute; left: 12px; bottom: 12px; padding: 6px 13px; border-radius: 999px; background: rgba(10, 10, 10, .78); border: 1px solid rgba(61, 255, 134, .45); font-size: 12.5px; font-weight: 800; color: var(--neon); pointer-events: none; }
+.loupe-etat.faux { color: var(--red); border-color: rgba(255, 59, 92, .5); }
+.loupe-muscles { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; margin: 14px 0 0; font-size: 13px; color: var(--text); }
+.loupe-muscles b { flex-basis: 100%; font-size: 11.5px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.loupe-muscles span { padding: 4px 11px; border-radius: 999px; background: rgba(61, 255, 134, .12); border: 1px solid rgba(61, 255, 134, .3); color: var(--neon); font-weight: 700; }
+.loupe-erreurs { margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--line); }
+.loupe-erreurs > b { display: block; margin-bottom: 9px; font-size: 11.5px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.loupe-compare { margin-top: 10px; }
+.loupe-compare button.on.faux { background: var(--red); border-color: var(--red); color: #fff; }
+.loupe-in { max-height: calc(100svh - 32px); overflow-y: auto; }

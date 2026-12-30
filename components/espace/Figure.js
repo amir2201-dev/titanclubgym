@@ -2,7 +2,11 @@
 import { createContext, useContext, useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { createPortal } from 'react-dom';
 import { useInView, useReducedMotion } from 'motion/react';
-import { duree, reglages } from '@/lib/figure.mjs';
+import catalogue from '@/lib/apercus.json';
+import { ERREURS, MUSCLES } from '@/lib/apercus-fr';
+
+// durée d'une boucle du mouvement, en secondes
+const duree = (anim) => { const a = catalogue[anim]; return a ? a.images / a.ips : 3; };
 
 // Profil choisi par l'adhérent : 'H' (homme) ou 'F' (femme). Il décide du personnage affiché.
 export const ProfilContext = createContext('H');
@@ -52,6 +56,7 @@ function inscrire(f) {
 function useDessin(toile, { anim, sexe, actif, calme, commande, prioritaire = false, cle }) {
   const e3d = useEtat3d();
   const temps = useRef(0);
+  const [pret, setPret] = useState(null); // « mouvement-profil » dont les fichiers 3D sont arrivés
   useEffect(() => { temps.current = 0; }, [anim]);
   useEffect(() => {
     const c = toile.current;
@@ -59,18 +64,21 @@ function useDessin(toile, { anim, sexe, actif, calme, commande, prioritaire = fa
     const cote = Math.min(820, Math.max(120, Math.round(c.clientWidth * Math.min(window.devicePixelRatio || 1, 2))));
     if (c.width !== cote) { c.width = cote; c.height = cote; }
     const ctx = c.getContext('2d');
-    const tracer = () => scene.rendre(ctx, cote, anim, calme ? 0.25 : temps.current / duree(anim), sexe, commande?.angle);
-    tracer();
-    if (calme) { if (commande) commande.retracer = tracer; return; }
-    if (!actif) return;
-    return inscrire({ prioritaire, avancer: (dt, dessine) => { temps.current += dt * (commande?.vitesse ?? 1); if (dessine) tracer(); } });
+    const tracer = () => scene.rendre(ctx, cote, anim, calme ? 0.25 : temps.current / duree(anim), sexe, { lacet: commande?.angle ?? null, erreur: commande?.erreur ?? null, faux: commande?.faux ?? false });
+    let vivant = true;
+    if (!tracer()) scene.preparer(anim, sexe).then(() => { if (vivant) { tracer(); setPret(`${anim}-${sexe}`); } }, () => {});
+    else setPret(`${anim}-${sexe}`);
+    if (commande) commande.retracer = tracer;
+    if (calme || !actif) return () => { vivant = false; };
+    const quitter = inscrire({ prioritaire, avancer: (dt, dessine) => { temps.current += dt * (commande?.vitesse ?? 1); if (dessine) tracer(); } });
+    return () => { vivant = false; quitter(); };
   }, [toile, anim, sexe, actif, calme, commande, prioritaire, cle, e3d]);
-  return e3d;
+  return e3d === '3d' && pret !== `${anim}-${sexe}` ? 'charge' : e3d;
 }
 
 // contenu d'un aperçu selon l'état de la 3D
 function Vue({ toile, e3d, grand = false }) {
-  if (e3d === '3d') return <canvas ref={toile} aria-hidden />;
+  if (e3d === '3d' || e3d === 'charge') return <><canvas ref={toile} aria-hidden />{e3d === 'charge' && <i className="fig-attente" aria-hidden />}</>;
   if (e3d === 'attente') return <i className="fig-attente" aria-hidden />;
   return (
     <span className="fig-absent">
@@ -109,43 +117,51 @@ export default function Figure({ anim, className = '', pause = false, label, lou
 }
 
 const VITESSES = [['0,5×', 0.5], ['1×', 1], ['1,5×', 1.5]];
-const VUES = [['Profil', 0], ['Trois-quarts', 0.6], ['Face', 1.45], ['Dos', Math.PI + 0.5]];
+const VUES = [['Face', 0], ['Trois-quarts', 0.75], ['Profil', Math.PI / 2], ['Dos', Math.PI]];
 
 // Grand aperçu : vitesse au choix, et on tourne autour du personnage en glissant (souris ou doigt).
 function Loupe({ anim, label, sexe, onClose }) {
   const calme = useReducedMotion();
-  const depart = reglages(anim).vue;
+  const fiche = catalogue[anim];
   const [vitesse, setVitesse] = useState(0.5);
-  const [angle, setAngle] = useState(depart);
-  const commande = useRef({ vitesse: 0.5, angle: depart, retracer: null }).current;
+  const [angle, setAngle] = useState(null); // null : la vue conseillée pour ce mouvement
+  const [erreur, setErreur] = useState(null); // erreur fréquente montrée : [id, zone du corps, libellé]
+  const [faux, setFaux] = useState(true); // on montre l'erreur (true) ou le bon geste au même endroit
+  const commande = useRef({ vitesse: 0.5, angle: null, erreur: null, faux: false, retracer: null }).current;
   commande.vitesse = vitesse;
   commande.angle = angle;
+  commande.erreur = erreur ? { id: erreur[0], region: erreur[1] } : null;
+  commande.faux = Boolean(erreur) && faux;
+  const conseillee = () => scene?.vue(anim, sexe, commande.erreur) ?? fiche?.vue ?? 0.7;
+  const tourner = (d) => setAngle((a) => (a ?? conseillee()) + d);
+  const choisir = (e) => { setErreur(e); setFaux(true); setAngle(null); };
   const toile = useRef(null);
   const prise = useRef(null);
 
   const e3d = useDessin(toile, { anim, sexe, actif: true, calme, commande, prioritaire: true });
-  useEffect(() => { commande.retracer?.(); }, [angle, commande]); // image fixe (animations réduites) : on la retrace quand l'angle change
+  useEffect(() => { commande.retracer?.(); }, [angle, erreur, faux, commande]); // image fixe (animations réduites) : on la retrace quand l'angle change
 
   useEffect(() => {
     // tant que la loupe est ouverte, le clavier ne pilote pas la séance derrière ; les flèches font tourner
     const key = (e) => {
       e.stopImmediatePropagation();
       if (e.key === 'Escape') onClose();
-      if (e.key === 'ArrowLeft') setAngle((a) => a - 0.2);
-      if (e.key === 'ArrowRight') setAngle((a) => a + 0.2);
+      if (e.key === 'ArrowLeft') tourner(-0.2);
+      if (e.key === 'ArrowRight') tourner(0.2);
     };
     window.addEventListener('keydown', key, true);
     return () => window.removeEventListener('keydown', key, true);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [onClose]);
 
   const glisser = {
-    onPointerDown: (e) => { prise.current = { x: e.clientX, a: angle }; e.currentTarget.setPointerCapture(e.pointerId); },
-    onPointerMove: (e) => { if (prise.current) setAngle(prise.current.a + (e.clientX - prise.current.x) * 0.012); },
+    onPointerDown: (e) => { prise.current = { x: e.clientX, a: angle ?? conseillee() }; e.currentTarget.setPointerCapture(e.pointerId); },
+    onPointerMove: (e) => { if (prise.current) setAngle(prise.current.a - (e.clientX - prise.current.x) * 0.012); },
     onPointerUp: () => { prise.current = null; },
     onPointerCancel: () => { prise.current = null; },
   };
-  const meme = (a) => Math.abs((((angle - a) % (2 * Math.PI)) + 3 * Math.PI) % (2 * Math.PI) - Math.PI) < 0.03;
-  const pret = e3d === '3d';
+  const meme = (a) => angle !== null && Math.abs((((angle - a) % (2 * Math.PI)) + 3 * Math.PI) % (2 * Math.PI) - Math.PI) < 0.03;
+  const pret = e3d === '3d' || e3d === 'charge';
 
   return createPortal(
     <div className="loupe" data-lenis-prevent role="dialog" aria-modal="true" aria-label={label ? `Aperçu : ${label}` : 'Aperçu'} onClick={(e) => { e.stopPropagation(); if (e.target === e.currentTarget) onClose(); }}>
@@ -155,10 +171,18 @@ function Loupe({ anim, label, sexe, onClose }) {
         <div className={`loupe-vue${pret ? '' : ' fixe'}`} {...(pret ? glisser : {})}>
           <span className="fig fig-grand"><Vue toile={toile} e3d={e3d} grand /></span>
           {pret && <span className="loupe-aide">⇆ Glisse pour tourner autour</span>}
+          {pret && erreur && <span className={`loupe-etat${faux ? ' faux' : ''}`}>{faux ? '✕ À éviter' : '✓ Bon geste'}</span>}
         </div>
+        {pret && fiche?.muscles.length > 0 && (
+          <p className="loupe-muscles">
+            <b>En vert, les muscles qui travaillent</b>
+            {fiche.muscles.map(([nom, part]) => <span key={nom} style={{ opacity: 0.55 + 0.45 * part }}>{MUSCLES[nom] ?? nom}</span>)}
+          </p>
+        )}
         {pret && (
           <div className="loupe-cmd">
             <div className="chips" role="group" aria-label="Angle de vue">
+              <button className={angle === null ? 'on' : ''} onClick={() => setAngle(null)}>Conseillée</button>
               {VUES.map(([t, a]) => (
                 <button key={t} className={meme(a) ? 'on' : ''} onClick={() => setAngle(a)}>{t}</button>
               ))}
@@ -168,6 +192,22 @@ function Loupe({ anim, label, sexe, onClose }) {
                 <button key={t} className={vitesse === v ? 'on' : ''} aria-pressed={vitesse === v} onClick={() => setVitesse(v)}>{t}</button>
               ))}
             </div>
+          </div>
+        )}
+        {pret && fiche?.erreurs.length > 0 && (
+          <div className="loupe-erreurs">
+            <b>Erreurs fréquentes</b>
+            <div className="chips" role="group" aria-label="Erreurs fréquentes">
+              {fiche.erreurs.map((e) => (
+                <button key={e[0]} className={erreur?.[0] === e[0] ? 'on' : ''} aria-pressed={erreur?.[0] === e[0]} onClick={() => choisir(erreur?.[0] === e[0] ? null : e)}>{ERREURS[e[2]] ?? e[2]}</button>
+              ))}
+            </div>
+            {erreur && (
+              <div className="chips loupe-compare" role="group" aria-label="Comparer">
+                <button className={faux ? 'on faux' : ''} aria-pressed={faux} onClick={() => setFaux(true)}>✕ L’erreur</button>
+                <button className={!faux ? 'on' : ''} aria-pressed={!faux} onClick={() => setFaux(false)}>✓ Le bon geste</button>
+              </div>
+            )}
           </div>
         )}
       </div>

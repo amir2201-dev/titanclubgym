@@ -31,7 +31,13 @@ npm start
 
 ## Aperçus des exercices
 
-Les personnages animés sont affichés en 3D avec three.js (`lib/scene3d.js`). Le corps et le matériel sont décrits dans `lib/personnage.mjs`, les mouvements dans `lib/figure.mjs`. three.js a besoin que le navigateur sache afficher de la 3D (WebGL), ce qui est le cas par défaut partout ; si un navigateur l'a coupée, le site affiche un message à la place des aperçus.
+Les aperçus animés viennent de [TalktoFit 3D Exercises](https://github.com/cihataykas/talktofit-3d-exercises) (licence MIT, 684 exercices sur un corps d'homme et un corps de femme). Ils sont affichés avec three.js par `lib/scene3d.js`, à l'aide du lecteur repris dans `lib/ttf/`. Seuls les mouvements utilisés par les programmes sont copiés dans `public/ttf/` (environ 37 Mo). Le grand aperçu montre les muscles qui travaillent et les erreurs fréquentes (traductions dans `lib/apercus-fr.js`).
+
+Pour ajouter ou changer un mouvement : mets dans `lib/server/programmes.js` l'identifiant du catalogue TalktoFit dans « anim » (par exemple `barbell-bench-press`), récupère le dépôt TalktoFit sur ton ordinateur, puis lance `npm run apercus -- <dossier du dépôt>`. La commande recopie les fichiers nécessaires et réécrit `lib/apercus.json`.
+
+Les machines et bancs (`public/ttf/equipment/gym-*`) viennent de [gym3d](https://github.com/devteamdrew/gym3d), licence MIT : les deux textes de licence sont dans `public/ttf/` et doivent y rester.
+
+three.js a besoin que le navigateur sache afficher de la 3D (WebGL), ce qui est le cas par défaut partout ; si un navigateur l'a coupée, le site affiche un message à la place des aperçus.
 
 ## Espace adhérent
 
