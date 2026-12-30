@@ -31,7 +31,7 @@ npm start
 
 ## Aperçus des exercices
 
-Les personnages animés sont décrits une seule fois (`composer` dans `lib/dessin2d.mjs`) puis dessinés par l'un de deux moteurs : three.js (`lib/scene3d.js`, vraie 3D avec ombres) quand le navigateur sait afficher de la 3D, sinon un canevas ordinaire (`peindre` dans `lib/dessin2d.mjs`), qui marche partout. Le grand aperçu indique lequel est utilisé (« 3D » ou « Dessin »). Les mouvements se règlent dans `lib/figure.mjs`.
+Les personnages animés sont affichés en 3D avec three.js (`lib/scene3d.js`). Le corps et le matériel sont décrits dans `lib/personnage.mjs`, les mouvements dans `lib/figure.mjs`. three.js a besoin que le navigateur sache afficher de la 3D (WebGL), ce qui est le cas par défaut partout ; si un navigateur l'a coupée, le site affiche un message à la place des aperçus.
 
 ## Espace adhérent
 

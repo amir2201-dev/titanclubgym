@@ -813,3 +813,13 @@ ul { list-style: none; }
 .loupe { backdrop-filter: none; background: rgba(4, 6, 12, .93); }
 .loupe-moteur { position: absolute; right: 12px; bottom: 12px; padding: 4px 10px; border-radius: 999px; background: rgba(10, 10, 10, .72); border: 1px solid var(--line); font-size: 11.5px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); pointer-events: none; }
 .loupe-moteur.on { color: var(--neon); border-color: rgba(61, 255, 134, .4); }
+
+/* aperçus 3D : chargement, et message quand le navigateur a coupé la 3D */
+.fig-attente { position: absolute; left: 50%; top: 50%; width: 22px; height: 22px; margin: -11px; border-radius: 50%; border: 2px solid rgba(255, 255, 255, .14); border-top-color: var(--neon); animation: tourne .8s linear infinite; }
+.fig-absent { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; padding: 10px; text-align: center; color: var(--muted); }
+.fig-absent b { font-size: 10.5px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: var(--yellow); }
+.fig-absent small { max-width: 300px; font-size: 14px; line-height: 1.5; color: #cfcfcf; }
+.fig-grand .fig-absent b { font-size: 15px; }
+.loupe-vue.fixe { cursor: default; }
+.esp-alerte { margin-top: 18px; padding: 16px 20px; border-radius: 18px; border: 1px dashed rgba(255, 210, 63, .55); background: rgba(255, 210, 63, .06); color: #e6e6e6; font-size: 14.5px; line-height: 1.55; }
+.esp-alerte b { color: var(--yellow); }

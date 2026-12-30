@@ -2,27 +2,29 @@
 import { createContext, useContext, useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { createPortal } from 'react-dom';
 import { useInView, useReducedMotion } from 'motion/react';
-import { peindre, reglages } from '@/lib/dessin2d.mjs';
-import { duree } from '@/lib/figure.mjs';
+import { duree, reglages } from '@/lib/figure.mjs';
 
 // Profil choisi par l'adhérent : 'H' (homme) ou 'F' (femme). Il décide du personnage affiché.
 export const ProfilContext = createContext('H');
 
-// ----- moteur de dessin -----
-// Par défaut le personnage est tracé dans un canevas ordinaire (lib/dessin2d.mjs), ce qui marche partout.
-// Si le navigateur sait afficher de la 3D, on passe à three.js (lib/scene3d.js) : même personnage, avec volume et ombres.
-let scene3d = null, essaye = false;
+// ----- moteur 3D (three.js) -----
+// etat : 'attente' pendant le chargement, '3d' quand la scène est prête,
+// 'absent' si le navigateur a coupé la 3D (WebGL) : les aperçus sont alors remplacés par un message.
+let scene = null, etat = 'attente', lance = false;
 const abonnes = new Set();
-function essayer3d() {
-  if (essaye || typeof window === 'undefined') return;
-  essaye = true;
+const dire = (e) => { etat = e; abonnes.forEach((f) => f()); };
+function lancer3d() {
+  if (lance || typeof window === 'undefined') return;
+  lance = true;
   import('@/lib/scene3d')
     .then((mod) => mod.chargerScene())
-    .then((s) => { scene3d = s; abonnes.forEach((f) => f()); })
-    .catch(() => {}); // pas de 3D : on reste sur le canevas
+    .then((s) => { scene = s; s.perdue(() => dire('absent')); dire('3d'); })
+    .catch(() => dire('absent'));
 }
-const use3d = () => useSyncExternalStore((f) => { abonnes.add(f); return () => abonnes.delete(f); }, () => !!scene3d, () => false);
-const tracerImage = (ctx, cote, anim, p, sexe, angle) => (scene3d ? scene3d.rendre(ctx, cote, anim, p, sexe, angle) : peindre(ctx, cote, anim, p, sexe, angle));
+export function useEtat3d() {
+  useEffect(() => { lancer3d(); }, []);
+  return useSyncExternalStore((f) => { abonnes.add(f); return () => abonnes.delete(f); }, () => etat, () => 'attente');
+}
 
 // Un seul chef d'orchestre pour tous les aperçus visibles : une boucle d'animation pour toute la page.
 const actifs = new Set();
@@ -46,28 +48,39 @@ function inscrire(f) {
   return () => { actifs.delete(f); };
 }
 
-// Dessine le mouvement en continu dans le canevas « toile ». « commande » (objet modifiable) donne la vitesse et l'angle de vue.
+// Affiche le mouvement en continu dans le canevas « toile ». « commande » (objet modifiable) donne la vitesse et l'angle de vue.
 function useDessin(toile, { anim, sexe, actif, calme, commande, prioritaire = false, cle }) {
-  const en3d = use3d();
+  const e3d = useEtat3d();
   const temps = useRef(0);
-  useEffect(() => { essayer3d(); }, []);
   useEffect(() => { temps.current = 0; }, [anim]);
   useEffect(() => {
     const c = toile.current;
-    if (!c) return;
+    if (!c || e3d !== '3d') return;
     const cote = Math.min(820, Math.max(120, Math.round(c.clientWidth * Math.min(window.devicePixelRatio || 1, 2))));
     if (c.width !== cote) { c.width = cote; c.height = cote; }
     const ctx = c.getContext('2d');
-    const tracer = () => tracerImage(ctx, cote, anim, calme ? 0.25 : temps.current / duree(anim), sexe, commande?.angle);
+    const tracer = () => scene.rendre(ctx, cote, anim, calme ? 0.25 : temps.current / duree(anim), sexe, commande?.angle);
     tracer();
     if (calme) { if (commande) commande.retracer = tracer; return; }
     if (!actif) return;
     return inscrire({ prioritaire, avancer: (dt, dessine) => { temps.current += dt * (commande?.vitesse ?? 1); if (dessine) tracer(); } });
-  }, [toile, anim, sexe, actif, calme, commande, prioritaire, cle, en3d]);
-  return en3d;
+  }, [toile, anim, sexe, actif, calme, commande, prioritaire, cle, e3d]);
+  return e3d;
 }
 
-// Aperçu animé d'un exercice : le personnage répète le mouvement en boucle, avec son matériel.
+// contenu d'un aperçu selon l'état de la 3D
+function Vue({ toile, e3d, grand = false }) {
+  if (e3d === '3d') return <canvas ref={toile} aria-hidden />;
+  if (e3d === 'attente') return <i className="fig-attente" aria-hidden />;
+  return (
+    <span className="fig-absent">
+      <b>3D coupée</b>
+      {grand && <small>Ton navigateur a désactivé l’affichage 3D. Ferme-le complètement puis rouvre-le, ou essaie un autre navigateur.</small>}
+    </span>
+  );
+}
+
+// Aperçu animé d'un exercice : le personnage 3D répète le mouvement en boucle, avec son matériel.
 // loupe : un clic ouvre le grand aperçu (vitesse au choix, rotation).
 export default function Figure({ anim, className = '', pause = false, label, loupe = false }) {
   const sexe = useContext(ProfilContext);
@@ -77,7 +90,7 @@ export default function Figure({ anim, className = '', pause = false, label, lou
   const calme = useReducedMotion();
   const [ouverte, setOuverte] = useState(false);
 
-  useDessin(toile, { anim, sexe, actif: visible && !pause && !ouverte, calme, cle: visible });
+  const e3d = useDessin(toile, { anim, sexe, actif: visible && !pause && !ouverte, calme, cle: visible });
 
   const Balise = loupe ? 'button' : 'span';
   return (
@@ -88,8 +101,8 @@ export default function Figure({ anim, className = '', pause = false, label, lou
         ? { type: 'button', onClick: () => setOuverte(true), 'aria-label': `Agrandir l’aperçu${label ? ` : ${label}` : ''}` }
         : { role: 'img', 'aria-label': label ? `Aperçu : ${label}` : 'Aperçu de l’exercice' })}
     >
-      <canvas ref={toile} aria-hidden />
-      {loupe && <i className="fig-plus" aria-hidden>⤢</i>}
+      <Vue toile={toile} e3d={e3d} />
+      {loupe && e3d === '3d' && <i className="fig-plus" aria-hidden>⤢</i>}
       {ouverte && <Loupe anim={anim} label={label} sexe={sexe} onClose={() => setOuverte(false)} />}
     </Balise>
   );
@@ -110,7 +123,7 @@ function Loupe({ anim, label, sexe, onClose }) {
   const toile = useRef(null);
   const prise = useRef(null);
 
-  const en3d = useDessin(toile, { anim, sexe, actif: true, calme, commande, prioritaire: true });
+  const e3d = useDessin(toile, { anim, sexe, actif: true, calme, commande, prioritaire: true });
   useEffect(() => { commande.retracer?.(); }, [angle, commande]); // image fixe (animations réduites) : on la retrace quand l'angle change
 
   useEffect(() => {
@@ -132,31 +145,31 @@ function Loupe({ anim, label, sexe, onClose }) {
     onPointerCancel: () => { prise.current = null; },
   };
   const meme = (a) => Math.abs((((angle - a) % (2 * Math.PI)) + 3 * Math.PI) % (2 * Math.PI) - Math.PI) < 0.03;
+  const pret = e3d === '3d';
 
   return createPortal(
     <div className="loupe" data-lenis-prevent role="dialog" aria-modal="true" aria-label={label ? `Aperçu : ${label}` : 'Aperçu'} onClick={(e) => { e.stopPropagation(); if (e.target === e.currentTarget) onClose(); }}>
       <div className="loupe-in">
         <button className="sheet-x" onClick={onClose} aria-label="Fermer">✕</button>
         {label && <h3>{label}</h3>}
-        <div className="loupe-vue" {...glisser}>
-          <span className="fig fig-grand"><canvas ref={toile} aria-hidden /></span>
-          <span className="loupe-aide">⇆ Glisse pour tourner autour</span>
-          <span className={`loupe-moteur${en3d ? ' on' : ''}`} title={en3d ? 'Rendu en 3D (three.js)' : 'Ce navigateur n’affiche pas la 3D : rendu en dessin, avec le même mouvement.'}>
-            {en3d ? '3D' : 'Dessin'}
-          </span>
+        <div className={`loupe-vue${pret ? '' : ' fixe'}`} {...(pret ? glisser : {})}>
+          <span className="fig fig-grand"><Vue toile={toile} e3d={e3d} grand /></span>
+          {pret && <span className="loupe-aide">⇆ Glisse pour tourner autour</span>}
         </div>
-        <div className="loupe-cmd">
-          <div className="chips" role="group" aria-label="Angle de vue">
-            {VUES.map(([t, a]) => (
-              <button key={t} className={meme(a) ? 'on' : ''} onClick={() => setAngle(a)}>{t}</button>
-            ))}
+        {pret && (
+          <div className="loupe-cmd">
+            <div className="chips" role="group" aria-label="Angle de vue">
+              {VUES.map(([t, a]) => (
+                <button key={t} className={meme(a) ? 'on' : ''} onClick={() => setAngle(a)}>{t}</button>
+              ))}
+            </div>
+            <div className="chips" role="group" aria-label="Vitesse">
+              {VITESSES.map(([t, v]) => (
+                <button key={t} className={vitesse === v ? 'on' : ''} aria-pressed={vitesse === v} onClick={() => setVitesse(v)}>{t}</button>
+              ))}
+            </div>
           </div>
-          <div className="chips" role="group" aria-label="Vitesse">
-            {VITESSES.map(([t, v]) => (
-              <button key={t} className={vitesse === v ? 'on' : ''} aria-pressed={vitesse === v} onClick={() => setVitesse(v)}>{t}</button>
-            ))}
-          </div>
-        </div>
+        )}
       </div>
     </div>,
     document.body,

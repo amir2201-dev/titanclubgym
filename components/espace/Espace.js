@@ -3,7 +3,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import Login from '../Login';
 import { EASE, IconArrow } from '../ui';
-import Figure, { ProfilContext } from './Figure';
+import Figure, { ProfilContext, useEtat3d } from './Figure';
 import Player, { fmt } from './Player';
 
 const NIVEAUX = { 'Débutant': 1, 'Intermédiaire': 2, 'Avancé': 3 };
@@ -44,6 +44,7 @@ export default function Espace() {
   const [etat, setEtat] = useState({ statut: 'chargement' });
   const [filtre, setFiltre] = useState('Tous');
   const [niv, setNiv] = useState('Tous');
+  const e3d = useEtat3d();
   const [profil, setProfil] = useState('H'); // H = homme, F = femme : personnage affiché et programmes mis en avant
   useEffect(() => {
     try { const v = localStorage.getItem('titanProfil'); if (v === 'H' || v === 'F') setProfil(v); } catch {}
@@ -149,6 +150,12 @@ export default function Espace() {
             ))}
           </div>
         </div>
+
+        {e3d === 'absent' && (
+          <p className="esp-alerte" role="status">
+            <b>Les aperçus 3D ne peuvent pas s’afficher.</b> Ton navigateur a désactivé l’affichage 3D. Ferme-le complètement puis rouvre-le, ou ouvre le site dans un autre navigateur. Tes programmes et le chrono fonctionnent normalement.
+          </p>
+        )}
 
         <div className="esp-head">
           <h2>Tes programmes</h2>
