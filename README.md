@@ -29,6 +29,10 @@ npm start
 - `lib/server/programmes.js` : programmes de l'espace adhérent (restent côté serveur).
 - `public/img/` : photos, affiches, vidéo.
 
+## Application sur le téléphone
+
+Sur téléphone, une bannière propose d'installer le site sur l'écran d'accueil (`components/Installer.js`). Android : bouton « Installer ». iPhone (Safari) : la bannière montre le geste Partager puis « Sur l'écran d'accueil ». Après « Plus tard », elle revient une semaine après. Nom, couleurs et icônes de l'app : `app/manifest.js`.
+
 ## Langues
 
 Le site est en français, anglais et tunisien (derja, lettres arabes, lecture de droite à gauche). Le visiteur choisit avec les trois drapeaux en haut ; son choix est gardé dans son navigateur.
@@ -49,6 +53,12 @@ Pour ajouter ou changer un mouvement : mets dans `lib/server/programmes.js` l'id
 Les machines et bancs (`public/ttf/equipment/gym-*`) viennent de [gym3d](https://github.com/devteamdrew/gym3d), licence MIT : les deux textes de licence sont dans `public/ttf/` et doivent y rester.
 
 three.js a besoin que le navigateur sache afficher de la 3D (WebGL), ce qui est le cas par défaut partout ; si un navigateur l'a coupée, le site affiche un message à la place des aperçus.
+
+### Sans 3D : images de secours
+
+Si le navigateur du visiteur a coupé la 3D (WebGL), les aperçus jouent des images enregistrées du même mouvement (`public/apercus`, lues par `lib/scene2d.js`). On y perd seulement la rotation et les erreurs fréquentes.
+
+Après avoir ajouté ou changé un mouvement, refaire ces images : lancer le site (`npm run start`), puis `npm run apercus-images -- http://localhost:3000` (il faut Chrome sur le PC).
 
 ## Espace adhérent
 

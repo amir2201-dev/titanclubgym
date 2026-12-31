@@ -17,7 +17,8 @@ export const GelContext = createContext(false);
 
 // ----- moteur 3D (three.js) -----
 // etat : 'attente' pendant le chargement, '3d' quand la scène est prête,
-// 'absent' si le navigateur a coupé la 3D (WebGL) : les aperçus sont alors remplacés par un message.
+// 'images' si le navigateur a coupé la 3D (WebGL) : les aperçus jouent alors des images enregistrées du même mouvement
+// (pas de rotation ni d'erreurs fréquentes), 'absent' seulement si même ces images ne peuvent pas être lues.
 let scene = null, etat = 'attente', lance = false;
 const abonnes = new Set();
 const dire = (e) => { etat = e; abonnes.forEach((f) => f()); };
@@ -26,7 +27,12 @@ function lancer3d() {
   lance = true;
   import('@/lib/scene3d')
     .then((mod) => mod.chargerScene())
-    .then((s) => { scene = s; s.perdue(() => dire('absent')); dire('3d'); })
+    .then((s) => { scene = s; s.perdue(secours); dire('3d'); })
+    .catch(secours);
+}
+function secours() {
+  import('@/lib/scene2d')
+    .then((mod) => { scene = mod.chargerImages(); dire('images'); })
     .catch(() => dire('absent'));
 }
 export function useEtat3d() {
@@ -74,7 +80,7 @@ function useDessin(toile, { anim, sexe, actif, calme, commande, prioritaire = fa
   useEffect(() => { temps.current = 0; }, [anim]);
   useEffect(() => {
     const c = toile.current;
-    if (!c || e3d !== '3d' || !montre) return; // les fichiers 3D ne sont demandés que lorsque l'aperçu arrive à l'écran
+    if (!c || (e3d !== '3d' && e3d !== 'images') || !montre) return; // les fichiers 3D ne sont demandés que lorsque l'aperçu arrive à l'écran
     const cote = Math.min(820, Math.max(120, Math.round(c.clientWidth * Math.min(window.devicePixelRatio || 1, 2))));
     if (c.width !== cote) { c.width = cote; c.height = cote; }
     const ctx = c.getContext('2d');
@@ -87,7 +93,7 @@ function useDessin(toile, { anim, sexe, actif, calme, commande, prioritaire = fa
     const quitter = inscrire({ prioritaire, vu: 0, avancer: (dt, dessine) => { temps.current += dt * (commande?.vitesse ?? 1); if (dessine) tracer(); } });
     return () => { vivant = false; quitter(); };
   }, [toile, anim, sexe, actif, calme, commande, prioritaire, montre, e3d]);
-  return e3d === '3d' && pret !== `${anim}-${sexe}` ? 'charge' : e3d;
+  return (e3d === '3d' || e3d === 'images') && pret !== `${anim}-${sexe}` ? 'charge' : e3d === 'images' ? '3d' : e3d;
 }
 
 // contenu d'un aperçu selon l'état de la 3D
@@ -183,15 +189,16 @@ function Loupe({ anim, label, sexe, onClose }) {
   };
   const meme = (a) => angle !== null && Math.abs((((angle - a) % (2 * Math.PI)) + 3 * Math.PI) % (2 * Math.PI) - Math.PI) < 0.03;
   const pret = e3d === '3d' || e3d === 'charge';
+  const simple = useEtat3d() === 'images'; // images enregistrées : on ne peut ni tourner ni montrer les erreurs
 
   return createPortal(
     <div className="loupe" data-lenis-prevent role="dialog" aria-modal="true" aria-label={label ? t('Aperçu : {label}', { label }) : t('Aperçu')} onClick={(e) => { e.stopPropagation(); if (e.target === e.currentTarget) onClose(); }}>
       <div className="loupe-in">
         <button className="sheet-x" onClick={onClose} aria-label={t('Fermer')}>✕</button>
         {label && <h3>{label}</h3>}
-        <div className={`loupe-vue${pret ? '' : ' fixe'}`} {...(pret ? glisser : {})}>
+        <div className={`loupe-vue${pret && !simple ? '' : ' fixe'}`} {...(pret && !simple ? glisser : {})}>
           <span className="fig fig-grand"><Vue toile={toile} e3d={e3d} grand /></span>
-          {pret && <span className="loupe-aide">{t('⇆ Glisse pour tourner autour')}</span>}
+          {pret && !simple && <span className="loupe-aide">{t('⇆ Glisse pour tourner autour')}</span>}
           {pret && erreur && <span className={`loupe-etat${faux ? ' faux' : ''}`}>{t(faux ? '✕ À éviter' : '✓ Bon geste')}</span>}
         </div>
         {pret && fiche?.muscles.length > 0 && (
@@ -202,12 +209,14 @@ function Loupe({ anim, label, sexe, onClose }) {
         )}
         {pret && (
           <div className="loupe-cmd">
+            {!simple && (
             <div className="chips" role="group" aria-label={t('Angle de vue')}>
               <button className={angle === null ? 'on' : ''} onClick={() => setAngle(null)}>{t('Conseillée')}</button>
               {VUES.map(([nom, a]) => (
                 <button key={nom} className={meme(a) ? 'on' : ''} onClick={() => setAngle(a)}>{t(nom)}</button>
               ))}
             </div>
+            )}
             <div className="chips" role="group" aria-label={t('Vitesse')} dir="ltr">
               {VITESSES.map(([nom, v]) => (
                 <button key={nom} className={vitesse === v ? 'on' : ''} aria-pressed={vitesse === v} onClick={() => setVitesse(v)}>{t(nom)}</button>
@@ -215,7 +224,8 @@ function Loupe({ anim, label, sexe, onClose }) {
             </div>
           </div>
         )}
-        {pret && fiche?.erreurs.length > 0 && (
+        {pret && simple && <p className="loupe-note">{t('Aperçu simplifié : ton navigateur a coupé la 3D. Pour tourner autour du personnage et voir les erreurs fréquentes, active l’accélération graphique ou essaie un autre navigateur.')}</p>}
+        {pret && !simple && fiche?.erreurs.length > 0 && (
           <div className="loupe-erreurs">
             <b>{t('Erreurs fréquentes')}</b>
             <div className="chips" role="group" aria-label={t('Erreurs fréquentes')}>

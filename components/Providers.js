@@ -5,6 +5,7 @@ import Lenis from 'lenis';
 import { AnimatePresence, MotionConfig, motion, useMotionValue, useSpring } from 'motion/react';
 import Loader, { ReadyContext } from './Loader';
 import { LangueProvider } from '@/lib/i18n';
+import Installer from './Installer';
 
 function CursorGlow() {
   const x = useMotionValue(-600);
@@ -35,7 +36,7 @@ export default function Providers({ children }) {
       <CursorGlow />
       <div className="grain" aria-hidden />
       <AnimatePresence>{loading && <Loader key="loader" onDone={() => setLoading(false)} />}</AnimatePresence>
-      <ReadyContext.Provider value={!loading}>{children}</ReadyContext.Provider>
+      <ReadyContext.Provider value={!loading}>{children}<Installer /></ReadyContext.Provider>
     </MotionConfig>
     </LangueProvider>
   );

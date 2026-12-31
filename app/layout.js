@@ -30,6 +30,8 @@ const arabe = localFont({
 
 export const metadata = {
   metadataBase: new URL(SITE_URL),
+  applicationName: 'TITAN CLUB GYM',
+  appleWebApp: { capable: true, title: 'TITAN', statusBarStyle: 'black-translucent' },
   alternates: { canonical: '/' },
   openGraph: {
     type: 'website',
