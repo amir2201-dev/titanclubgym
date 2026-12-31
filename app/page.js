@@ -29,6 +29,7 @@ const jsonLd = {
   address: { '@type': 'PostalAddress', addressLocality: 'Grombalia', addressRegion: 'Nabeul', addressCountry: 'TN' },
   geo: { '@type': 'GeoCoordinates', latitude: lat, longitude: lng },
   hasMap: CONFIG.maps,
+  sameAs: [CONFIG.instagram, CONFIG.facebook],
   openingHoursSpecification: Object.entries(HORAIRES).map(([d, [o, c]]) => ({
     '@type': 'OpeningHoursSpecification',
     dayOfWeek: DAYS[d],

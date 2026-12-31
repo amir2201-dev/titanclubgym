@@ -2,6 +2,7 @@
 import { useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { CountUp, EASE, IconArrow } from './ui';
+import { joursRestants, useT } from '@/lib/i18n';
 
 const R = 78;
 const C = 2 * Math.PI * R;
@@ -11,6 +12,7 @@ export default function Login({ onSuccess, lien = true }) {
   const [mat, setMat] = useState('');
   const [nom, setNom] = useState('');
   const [etat, setEtat] = useState(null); // {loading} | {msg} | {abo}
+  const { t, lang } = useT();
 
   useEffect(() => {
     try {
@@ -47,14 +49,14 @@ export default function Login({ onSuccess, lien = true }) {
   return (
     <div className="abo">
       <form className="form" onSubmit={submit} noValidate>
-        <label htmlFor="aboMat">Matricule (ton numéro à la salle)</label>
-        <input id="aboMat" value={mat} onChange={(e) => setMat(e.target.value.replace(/\D/g, ''))} inputMode="numeric" maxLength={8} placeholder="Ex : 7708" autoComplete="off" />
-        <label htmlFor="aboNom">Ton nom ou prénom</label>
-        <input id="aboNom" value={nom} onChange={(e) => setNom(e.target.value)} maxLength={40} placeholder="Comme à l'inscription" autoComplete="off" />
+        <label htmlFor="aboMat">{t('Matricule (ton numéro à la salle)')}</label>
+        <input id="aboMat" value={mat} onChange={(e) => setMat(e.target.value.replace(/\D/g, ''))} inputMode="numeric" maxLength={8} placeholder={t('Ex : 7708')} autoComplete="off" />
+        <label htmlFor="aboNom">{t('Ton nom ou prénom')}</label>
+        <input id="aboNom" value={nom} onChange={(e) => setNom(e.target.value)} maxLength={40} placeholder={t("Comme à l'inscription")} autoComplete="off" />
         <button className="btn wide" type="submit" disabled={etat?.loading}>
-          {etat?.loading ? 'Vérification…' : 'Entrer dans mon espace'}
+          {t(etat?.loading ? 'Vérification…' : 'Entrer dans mon espace')}
         </button>
-        <p className="form-note">Réservé aux adhérents. Tes programmes s’ouvrent seulement avec ton matricule et ton nom.</p>
+        <p className="form-note">{t('Réservé aux adhérents. Tes programmes s’ouvrent seulement avec ton matricule et ton nom.')}</p>
       </form>
 
       <div className="abo-res" aria-live="polite">
@@ -74,27 +76,27 @@ export default function Login({ onSuccess, lien = true }) {
               </svg>
               <div className="ring-in">
                 <b><CountUp to={d.jours} /></b>
-                <span>jour{d.jours > 1 ? 's' : ''} restant{d.jours > 1 ? 's' : ''}</span>
+                <span>{joursRestants(d.jours, lang)}</span>
               </div>
               {d.actif ? (
-                <p><b>{d.formule}</b>{d.debut && d.fin ? `du ${d.debut} au ${d.fin}` : null}</p>
+                <p><b>{t(d.formule)}</b>{d.debut && d.fin ? t('du {a} au {b}', { a: d.debut, b: d.fin }) : null}</p>
               ) : (
-                <p>Ton abonnement est terminé. Renouvelle-le à la réception !</p>
+                <p>{t('Ton abonnement est terminé. Renouvelle-le à la réception !')}</p>
               )}
               {lien && (
-                <a className="btn" href="/espace">Ouvrir mes programmes <IconArrow /></a>
+                <a className="btn" href="/espace">{t('Ouvrir mes programmes')} <IconArrow /></a>
               )}
             </motion.div>
           ) : etat?.msg ? (
             <motion.p key="msg" className="abo-msg" role="alert" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }}>
-              {etat.msg}
+              {t(etat.msg)}
             </motion.p>
           ) : (
             <motion.div key="idle" className="ring idle" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
               <svg viewBox="0 0 180 180" aria-hidden>
                 <circle cx="90" cy="90" r={R} />
               </svg>
-              <div className="ring-in"><b>?</b><span>jours restants</span></div>
+              <div className="ring-in"><b>?</b><span>{t('jours restants')}</span></div>
             </motion.div>
           )}
         </AnimatePresence>

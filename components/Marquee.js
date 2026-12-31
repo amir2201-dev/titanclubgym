@@ -2,6 +2,7 @@
 import { useRef } from 'react';
 import { motion, useAnimationFrame, useInView, useMotionValue, useScroll, useSpring, useTransform, useVelocity } from 'motion/react';
 import { DISCIPLINES } from '@/lib/data';
+import { useT } from '@/lib/i18n';
 
 const wrap = (min, max, v) => {
   const r = max - min;
@@ -16,6 +17,7 @@ function Row({ items, speed, outline }) {
   const x = useTransform(base, (v) => `${wrap(-25, 0, v)}%`);
   const dir = useRef(1);
   const row = useRef(null);
+  const { t } = useT();
   const visible = useInView(row, { margin: '100px 0px' });
 
   useAnimationFrame((_, delta) => {
@@ -32,8 +34,8 @@ function Row({ items, speed, outline }) {
       <motion.div className="mq-track" style={{ x }}>
         {[0, 1, 2, 3].map((k) => (
           <span key={k} aria-hidden={k > 0}>
-            {items.map((t) => (
-              <i key={t}>{t}<b /></i>
+            {items.map((d) => (
+              <i key={d}>{t(d)}<b /></i>
             ))}
           </span>
         ))}
@@ -45,7 +47,7 @@ function Row({ items, speed, outline }) {
 export default function Marquee() {
   const half = Math.ceil(DISCIPLINES.length / 2);
   return (
-    <div className="marquee">
+    <div className="marquee" dir="ltr">
       <Row items={DISCIPLINES.slice(0, half)} speed={-1.6} />
       <Row items={DISCIPLINES.slice(half)} speed={1.6} outline />
     </div>

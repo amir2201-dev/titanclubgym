@@ -16,7 +16,7 @@ export function GET() {
 
 > Salle de sport à Grombalia (gouvernorat de Nabeul, Tunisie) : musculation, cardio, spinning, boxe, pilates, cours collectifs et activités pour les enfants. Devise : « Stronger than yesterday ».
 
-Site en français. Les prix sont en dinars tunisiens (DT). Le spinning se réserve en ligne ; les inscriptions et le coaching privé se demandent sur WhatsApp.
+Site en trois langues, à choisir avec les drapeaux en haut de page : français, anglais et tunisien (derja). Les prix sont en dinars tunisiens (DT). Le spinning se réserve en ligne ; les inscriptions et le coaching privé se demandent sur WhatsApp.
 
 ## Contact
 
@@ -24,6 +24,8 @@ Site en français. Les prix sont en dinars tunisiens (DT). Le spinning se réser
 - Ville : Grombalia, Nabeul, Tunisie
 - Coordonnées GPS : ${CONFIG.gps}
 - Google Maps : ${CONFIG.maps}
+- Instagram : ${CONFIG.instagram}
+- Facebook : ${CONFIG.facebook}
 
 ## Horaires d'ouverture
 

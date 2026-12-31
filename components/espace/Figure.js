@@ -3,6 +3,8 @@ import { createContext, useContext, useEffect, useRef, useState, useSyncExternal
 import { createPortal } from 'react-dom';
 import { useInView, useReducedMotion } from 'motion/react';
 import catalogue from '@/lib/apercus.json';
+import { useT } from '@/lib/i18n';
+import { ERREURS_TN, MUSCLES_TN } from '@/lib/apercus-tn';
 import { ERREURS, MUSCLES } from '@/lib/apercus-fr';
 
 // durée d'une boucle du mouvement, en secondes
@@ -90,12 +92,13 @@ function useDessin(toile, { anim, sexe, actif, calme, commande, prioritaire = fa
 
 // contenu d'un aperçu selon l'état de la 3D
 function Vue({ toile, e3d, grand = false }) {
+  const { t } = useT();
   if (e3d === '3d' || e3d === 'charge') return <><canvas ref={toile} aria-hidden />{e3d === 'charge' && <i className="fig-attente" aria-hidden />}</>;
   if (e3d === 'attente') return <i className="fig-attente" aria-hidden />;
   return (
     <span className="fig-absent">
-      <b>3D coupée</b>
-      {grand && <small>Ton navigateur a désactivé l’affichage 3D. Ferme-le complètement puis rouvre-le, ou essaie un autre navigateur.</small>}
+      <b>{t('3D coupée')}</b>
+      {grand && <small>{t('Ton navigateur a désactivé l’affichage 3D. Ferme-le complètement puis rouvre-le, ou essaie un autre navigateur.')}</small>}
     </span>
   );
 }
@@ -104,6 +107,7 @@ function Vue({ toile, e3d, grand = false }) {
 // loupe : un clic ouvre le grand aperçu (vitesse au choix, rotation).
 export default function Figure({ anim, className = '', pause = false, label, loupe = false }) {
   const sexe = useContext(ProfilContext);
+  const { t } = useT();
   const box = useRef(null);
   const toile = useRef(null);
   const gel = useContext(GelContext);
@@ -119,8 +123,8 @@ export default function Figure({ anim, className = '', pause = false, label, lou
       ref={box}
       className={`fig ${className}${loupe ? ' fig-loupe' : ''}`}
       {...(loupe
-        ? { type: 'button', onClick: () => setOuverte(true), 'aria-label': `Agrandir l’aperçu${label ? ` : ${label}` : ''}` }
-        : { role: 'img', 'aria-label': label ? `Aperçu : ${label}` : 'Aperçu de l’exercice' })}
+        ? { type: 'button', onClick: () => setOuverte(true), 'aria-label': `${t('Agrandir l’aperçu')}${label ? ` : ${label}` : ''}` }
+        : { role: 'img', 'aria-label': label ? t('Aperçu : {label}', { label }) : t('Aperçu de l’exercice') })}
     >
       <Vue toile={toile} e3d={e3d} />
       {loupe && e3d === '3d' && <i className="fig-plus" aria-hidden>⤢</i>}
@@ -135,6 +139,10 @@ const VUES = [['Face', 0], ['Trois-quarts', 0.75], ['Profil', Math.PI / 2], ['Do
 // Grand aperçu : vitesse au choix, et on tourne autour du personnage en glissant (souris ou doigt).
 function Loupe({ anim, label, sexe, onClose }) {
   const calme = useReducedMotion();
+  const { t, lang } = useT();
+  // le catalogue est en anglais : traduit en français et en tunisien
+  const muscle = (n) => (lang === 'en' ? n : (lang === 'tn' ? MUSCLES_TN[n] : MUSCLES[n]) ?? n);
+  const faute = (n) => (lang === 'en' ? n : (lang === 'tn' ? ERREURS_TN[n] : ERREURS[n]) ?? n);
   const fiche = catalogue[anim];
   const [vitesse, setVitesse] = useState(0.5);
   const [angle, setAngle] = useState(null); // null : la vue conseillée pour ce mouvement
@@ -177,48 +185,48 @@ function Loupe({ anim, label, sexe, onClose }) {
   const pret = e3d === '3d' || e3d === 'charge';
 
   return createPortal(
-    <div className="loupe" data-lenis-prevent role="dialog" aria-modal="true" aria-label={label ? `Aperçu : ${label}` : 'Aperçu'} onClick={(e) => { e.stopPropagation(); if (e.target === e.currentTarget) onClose(); }}>
+    <div className="loupe" data-lenis-prevent role="dialog" aria-modal="true" aria-label={label ? t('Aperçu : {label}', { label }) : t('Aperçu')} onClick={(e) => { e.stopPropagation(); if (e.target === e.currentTarget) onClose(); }}>
       <div className="loupe-in">
-        <button className="sheet-x" onClick={onClose} aria-label="Fermer">✕</button>
+        <button className="sheet-x" onClick={onClose} aria-label={t('Fermer')}>✕</button>
         {label && <h3>{label}</h3>}
         <div className={`loupe-vue${pret ? '' : ' fixe'}`} {...(pret ? glisser : {})}>
           <span className="fig fig-grand"><Vue toile={toile} e3d={e3d} grand /></span>
-          {pret && <span className="loupe-aide">⇆ Glisse pour tourner autour</span>}
-          {pret && erreur && <span className={`loupe-etat${faux ? ' faux' : ''}`}>{faux ? '✕ À éviter' : '✓ Bon geste'}</span>}
+          {pret && <span className="loupe-aide">{t('⇆ Glisse pour tourner autour')}</span>}
+          {pret && erreur && <span className={`loupe-etat${faux ? ' faux' : ''}`}>{t(faux ? '✕ À éviter' : '✓ Bon geste')}</span>}
         </div>
         {pret && fiche?.muscles.length > 0 && (
           <p className="loupe-muscles">
-            <b>En vert, les muscles qui travaillent</b>
-            {fiche.muscles.map(([nom, part]) => <span key={nom} style={{ opacity: 0.55 + 0.45 * part }}>{MUSCLES[nom] ?? nom}</span>)}
+            <b>{t('En vert, les muscles qui travaillent')}</b>
+            {fiche.muscles.map(([nom, part]) => <span key={nom} style={{ opacity: 0.55 + 0.45 * part }}>{muscle(nom)}</span>)}
           </p>
         )}
         {pret && (
           <div className="loupe-cmd">
-            <div className="chips" role="group" aria-label="Angle de vue">
-              <button className={angle === null ? 'on' : ''} onClick={() => setAngle(null)}>Conseillée</button>
-              {VUES.map(([t, a]) => (
-                <button key={t} className={meme(a) ? 'on' : ''} onClick={() => setAngle(a)}>{t}</button>
+            <div className="chips" role="group" aria-label={t('Angle de vue')}>
+              <button className={angle === null ? 'on' : ''} onClick={() => setAngle(null)}>{t('Conseillée')}</button>
+              {VUES.map(([nom, a]) => (
+                <button key={nom} className={meme(a) ? 'on' : ''} onClick={() => setAngle(a)}>{t(nom)}</button>
               ))}
             </div>
-            <div className="chips" role="group" aria-label="Vitesse">
-              {VITESSES.map(([t, v]) => (
-                <button key={t} className={vitesse === v ? 'on' : ''} aria-pressed={vitesse === v} onClick={() => setVitesse(v)}>{t}</button>
+            <div className="chips" role="group" aria-label={t('Vitesse')} dir="ltr">
+              {VITESSES.map(([nom, v]) => (
+                <button key={nom} className={vitesse === v ? 'on' : ''} aria-pressed={vitesse === v} onClick={() => setVitesse(v)}>{t(nom)}</button>
               ))}
             </div>
           </div>
         )}
         {pret && fiche?.erreurs.length > 0 && (
           <div className="loupe-erreurs">
-            <b>Erreurs fréquentes</b>
-            <div className="chips" role="group" aria-label="Erreurs fréquentes">
+            <b>{t('Erreurs fréquentes')}</b>
+            <div className="chips" role="group" aria-label={t('Erreurs fréquentes')}>
               {fiche.erreurs.map((e) => (
-                <button key={e[0]} className={erreur?.[0] === e[0] ? 'on' : ''} aria-pressed={erreur?.[0] === e[0]} onClick={() => choisir(erreur?.[0] === e[0] ? null : e)}>{ERREURS[e[2]] ?? e[2]}</button>
+                <button key={e[0]} className={erreur?.[0] === e[0] ? 'on' : ''} aria-pressed={erreur?.[0] === e[0]} onClick={() => choisir(erreur?.[0] === e[0] ? null : e)}>{faute(e[2])}</button>
               ))}
             </div>
             {erreur && (
-              <div className="chips loupe-compare" role="group" aria-label="Comparer">
-                <button className={faux ? 'on faux' : ''} aria-pressed={faux} onClick={() => setFaux(true)}>✕ L’erreur</button>
-                <button className={!faux ? 'on' : ''} aria-pressed={!faux} onClick={() => setFaux(false)}>✓ Le bon geste</button>
+              <div className="chips loupe-compare" role="group" aria-label={t('Comparer')}>
+                <button className={faux ? 'on faux' : ''} aria-pressed={faux} onClick={() => setFaux(true)}>{t('✕ L’erreur')}</button>
+                <button className={!faux ? 'on' : ''} aria-pressed={!faux} onClick={() => setFaux(false)}>{t('✓ Le bon geste')}</button>
               </div>
             )}
           </div>

@@ -3,9 +3,11 @@ import { useEffect, useState } from 'react';
 import { AnimatePresence, motion, useMotionValue, useSpring, useTransform } from 'motion/react';
 import { AFFICHES, CONFIG, HORAIRES, JOURS, ORDRE, PLANNING } from '@/lib/data';
 import { useClock } from '@/lib/useClock';
+import { useT } from '@/lib/i18n';
 import { EASE, Reveal, SectionHead } from './ui';
 
 function Poster({ day }) {
+  const { t } = useT();
   const mx = useMotionValue(0);
   const my = useMotionValue(0);
   const rx = useSpring(useTransform(my, [-0.5, 0.5], [9, -9]), { stiffness: 160, damping: 18 });
@@ -25,7 +27,7 @@ function Poster({ day }) {
           <motion.img
             key={day}
             src={`/img/programme-${AFFICHES[day]}.webp`}
-            alt={`Affiche du programme du ${JOURS[day].toLowerCase()}`}
+            alt={t('Affiche du programme du {jour}', { jour: t(JOURS[day]).toLowerCase() })}
             width="720"
             height="960"
             initial={{ opacity: 0, scale: 1.06 }}
@@ -40,6 +42,7 @@ function Poster({ day }) {
 }
 
 export default function Planning() {
+  const { t, heure } = useT();
   const now = useClock();
   const today = now ? now.getDay() : null;
   const [day, setDay] = useState(1);
@@ -54,9 +57,9 @@ export default function Planning() {
 
   return (
     <section className="sec" id="planning">
-      <SectionHead no="01" title="Planning" accent="des cours" note="Choisis un jour. Le spinning se réserve en ligne." />
+      <SectionHead no="01" title={t('Planning§cours')} accent={t('des cours')} note={t('Choisis un jour. Le spinning se réserve en ligne.')} />
 
-      <Reveal className="days" role="tablist" aria-label="Jour de la semaine">
+      <Reveal className="days" role="tablist" aria-label={t('Jour de la semaine')}>
         {ORDRE.map((d) => (
           <button
             key={d}
@@ -68,8 +71,8 @@ export default function Planning() {
             {d === day && (
               <motion.span layoutId="day-pill" className="pill" transition={{ type: 'spring', stiffness: 380, damping: 30 }} />
             )}
-            <span>{JOURS[d].slice(0, 3)}</span>
-            {d === today && <em>auj.</em>}
+            <span>{t(JOURS[d].slice(0, 3))}</span>
+            {d === today && <em>{t('auj.')}</em>}
           </button>
         ))}
       </Reveal>
@@ -85,10 +88,10 @@ export default function Planning() {
                 exit={{ opacity: 0, y: -20 }}
                 transition={{ duration: 0.3 }}
               >
-                {JOURS[day]}
+                {t(JOURS[day])}
               </motion.h3>
             </AnimatePresence>
-            <span>Salle ouverte {h[0]}h – {h[1]}h</span>
+            <span>{t('Salle ouverte de {a} à {b}', { a: heure(h[0]), b: heure(h[1]) })}</span>
           </div>
 
           <AnimatePresence mode="wait" initial={false}>
@@ -110,11 +113,11 @@ export default function Planning() {
                 >
                   <time>{c[0]}</time>
                   <div>
-                    <b>{c[1]}</b>
-                    {c[2] && <small>avec {c[2]}</small>}
+                    <b>{t(c[1])}</b>
+                    {c[2] && <small>{t('avec {coach}', { coach: t(c[2]) })}</small>}
                   </div>
                   {c[3] && (
-                    <a className="btn sm" href={CONFIG.spinningForm} target="_blank" rel="noopener">Réserver</a>
+                    <a className="btn sm" href={CONFIG.spinningForm} target="_blank" rel="noopener">{t('Réserver')}</a>
                   )}
                 </motion.li>
               ))}

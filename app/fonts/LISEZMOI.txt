@@ -1,0 +1,2 @@
+cairo-arabe.woff2 : police Cairo (lettres arabes), The Cairo Project Authors, licence SIL Open Font License 1.1.
+https://github.com/Gue3bara/Cairo - https://openfontlicense.org

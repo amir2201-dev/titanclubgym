@@ -1,11 +1,13 @@
 'use client';
 import { useState } from 'react';
 import { AnimatePresence, motion, useMotionValueEvent, useScroll } from 'motion/react';
+import { useT } from '@/lib/i18n';
 
 // Flèche pour remonter, entourée d'un anneau qui montre où on en est dans la page.
 export default function BackToTop() {
   const { scrollY, scrollYProgress } = useScroll();
   const [show, setShow] = useState(false);
+  const { t } = useT();
   useMotionValueEvent(scrollY, 'change', (v) => setShow(v > 700));
 
   return (
@@ -14,7 +16,7 @@ export default function BackToTop() {
         <motion.a
           className="to-top"
           href="#top"
-          aria-label="Remonter en haut de la page"
+          aria-label={t('Remonter en haut de la page')}
           initial={{ opacity: 0, y: 24, scale: 0.7 }}
           animate={{ opacity: 1, y: 0, scale: 1 }}
           exit={{ opacity: 0, y: 24, scale: 0.7 }}

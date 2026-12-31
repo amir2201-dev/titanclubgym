@@ -56,6 +56,7 @@ export default function Loader({ onDone }) {
     <motion.div
       className={`loader-screen${full ? ' full' : ''}`}
       data-lenis-prevent
+      dir="ltr"
       role="status"
       aria-label="Chargement du site"
       style={{ '--p': p }}

@@ -29,6 +29,17 @@ npm start
 - `lib/server/programmes.js` : programmes de l'espace adhérent (restent côté serveur).
 - `public/img/` : photos, affiches, vidéo.
 
+## Langues
+
+Le site est en français, anglais et tunisien (derja, lettres arabes, lecture de droite à gauche). Le visiteur choisit avec les trois drapeaux en haut ; son choix est gardé dans son navigateur.
+
+- Le français est le texte d'origine, écrit dans les composants : `t('Texte français')`.
+- `lib/langues/en.js` et `lib/langues/tn.js` donnent la traduction de chaque texte français. Un texte absent reste en français.
+- Les programmes de l'espace adhérent sont traduits dans `lib/server/programmes-langues.js` (sur le serveur, comme les programmes).
+- Les muscles et erreurs des aperçus 3D : `lib/apercus-fr.js` et `lib/apercus-tn.js`.
+- Après un ajout de texte, ajouter sa ligne dans les deux fichiers de langue. Les messages WhatsApp envoyés à la salle restent en français.
+- Les liens Instagram et Facebook sont dans `CONFIG` (`lib/data.js`).
+
 ## Aperçus des exercices
 
 Les aperçus animés viennent de [TalktoFit 3D Exercises](https://github.com/cihataykas/talktofit-3d-exercises) (licence MIT, 684 exercices sur un corps d'homme et un corps de femme). Ils sont affichés avec three.js par `lib/scene3d.js`, à l'aide du lecteur repris dans `lib/ttf/`. Seuls les mouvements utilisés par les programmes sont copiés dans `public/ttf/` (environ 37 Mo). Le grand aperçu montre les muscles qui travaillent et les erreurs fréquentes (traductions dans `lib/apercus-fr.js`).

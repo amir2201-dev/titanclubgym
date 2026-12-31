@@ -5,16 +5,18 @@ import Login from '../Login';
 import { EASE, IconArrow } from '../ui';
 import Figure, { GelContext, ProfilContext, useEtat3d } from './Figure';
 import Player, { fmt } from './Player';
+import { Langues, joursRestants, seancesTerminees, useT } from '@/lib/i18n';
 
 const NIVEAUX = { 'Débutant': 1, 'Intermédiaire': 2, 'Avancé': 3 };
 
 // Jauge de niveau : 1, 2 ou 3 barres allumées. « Tous niveaux » : les trois en clair.
 function Niveau({ niveau }) {
   const n = NIVEAUX[niveau] || 0;
+  const { t } = useT();
   return (
     <span className={`niv niv-${n}`}>
       <span className="niv-bars" aria-hidden>{[1, 2, 3].map((i) => <i key={i} className={n === 0 || i <= n ? 'on' : ''} />)}</span>
-      {niveau}
+      {t(niveau)}
     </span>
   );
 }
@@ -25,22 +27,25 @@ const lireHisto = (mat) => {
 };
 
 function TopBar({ membre, onLogout }) {
+  const { t } = useT();
   return (
     <header className="esp-top">
-      <a className="brand" href="/" aria-label="Retour au site">
+      <a className="brand" href="/" aria-label={t('Retour au site')}>
         <img src="/img/icon-192.png" alt="" width="42" height="42" />
-        <span><b>TITAN</b><small>ESPACE ADHÉRENT</small></span>
+        <span><b>TITAN</b><small>{t('ESPACE ADHÉRENT')}</small></span>
       </a>
       <div className="esp-top-r">
-        <span className="esp-ver" title="Date de cette version du site">version {process.env.NEXT_PUBLIC_BUILD}</span>
-        <a href="/">← Le site</a>
-        {membre && <button onClick={onLogout}>Se déconnecter</button>}
+        <span className="esp-ver" dir="ltr" title={t('Date de cette version du site')}>v. {process.env.NEXT_PUBLIC_BUILD}</span>
+        <Langues />
+        <a href="/">{t('← Le site')}</a>
+        {membre && <button onClick={onLogout}>{t('Se déconnecter')}</button>}
       </div>
     </header>
   );
 }
 
 export default function Espace() {
+  const { t, lang, locale } = useT();
   const [etat, setEtat] = useState({ statut: 'chargement' });
   const [filtre, setFiltre] = useState('Tous');
   const [niv, setNiv] = useState('Tous');
@@ -56,15 +61,17 @@ export default function Espace() {
 
   const charger = useCallback(async () => {
     try {
-      const r = await fetch('/api/espace', { cache: 'no-store' });
+      const r = await fetch(`/api/espace?lang=${lang}`, { cache: 'no-store' });
       if (!r.ok) { setEtat({ statut: 'ferme' }); return; }
       const d = await r.json();
       setEtat({ statut: 'ok', ...d });
       setHisto(lireHisto(d.membre.mat));
+      // la fiche ouverte suit la langue
+      setOuvert((o) => (o && d.programmes.find((p) => p.id === o.id)) || o);
     } catch {
       setEtat({ statut: 'ferme' });
     }
-  }, []);
+  }, [lang]);
 
   useEffect(() => { charger(); }, [charger]);
 
@@ -82,7 +89,7 @@ export default function Espace() {
   };
 
   const objectifs = useMemo(
-    () => (etat.programmes ? ['Tous', ...new Set(etat.programmes.map((p) => p.objectif))] : []),
+    () => (etat.programmes ? ['Tous', ...new Set(etat.programmes.map((p) => p.cle))] : []),
     [etat.programmes],
   );
 
@@ -101,9 +108,9 @@ export default function Espace() {
         <TopBar />
         <main className="esp-main">
           <motion.div initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, ease: EASE }}>
-            <p className="esp-kicker"><i />Accès réservé</p>
-            <h1 className="esp-h1">Espace <em>adhérent</em></h1>
-            <p className="esp-lead">Entre ton matricule et ton nom pour ouvrir tes programmes d’entraînement.</p>
+            <p className="esp-kicker"><i />{t('Accès réservé')}</p>
+            <h1 className="esp-h1">{t('Espace')} <em>{t('adhérent')}</em></h1>
+            <p className="esp-lead">{t('Entre ton matricule et ton nom pour ouvrir tes programmes d’entraînement.')}</p>
             <Login lien={false} onSuccess={charger} />
           </motion.div>
         </main>
@@ -114,7 +121,7 @@ export default function Espace() {
   const { membre, abo, programmes } = etat;
   // les programmes conseillés pour le profil passent devant ; tous restent accessibles
   const liste = programmes
-    .filter((p) => (filtre === 'Tous' || p.objectif === filtre) && (niv === 'Tous' || p.niveau === niv || p.niveau === 'Tous niveaux'))
+    .filter((p) => (filtre === 'Tous' || p.cle === filtre) && (niv === 'Tous' || p.niveau === niv || p.niveau === 'Tous niveaux'))
     .sort((a, b) => (b.pour === profil) - (a.pour === profil));
   const series = (p) => p.exercices.reduce((a, e) => a + e.series, 0);
   const total = histo.reduce((a, h) => a + h.sec, 0);
@@ -126,26 +133,26 @@ export default function Espace() {
       <TopBar membre={membre} onLogout={logout} />
       <main className="esp-main">
         <motion.div initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, ease: EASE }}>
-          <p className="esp-kicker"><i />Matricule {membre.mat}</p>
-          <h1 className="esp-h1">Salut <em>{membre.nom}</em></h1>
+          <p className="esp-kicker"><i />{t('Matricule {n}', { n: membre.mat })}</p>
+          <h1 className="esp-h1">{t('Salut')} <em>{membre.nom}</em></h1>
 
           <ul className="esp-stats">
             <li className={abo?.actif ? '' : 'fin'}>
               <b>{abo?.jours ?? 0}</b>
-              <span>jour{abo?.jours > 1 ? 's' : ''} restant{abo?.jours > 1 ? 's' : ''}{abo?.fin ? ` · jusqu’au ${abo.fin}` : ''}</span>
+              <span>{joursRestants(abo?.jours ?? 0, lang)}{abo?.fin ? t(' · jusqu’au {d}', { d: abo.fin }) : ''}</span>
             </li>
-            <li><b>{histo.length}</b><span>séance{histo.length > 1 ? 's' : ''} terminée{histo.length > 1 ? 's' : ''}</span></li>
-            <li><b>{Math.round(total / 60)}<small>min</small></b><span>d’entraînement au total</span></li>
+            <li><b>{histo.length}</b><span>{seancesTerminees(histo.length, lang)}</span></li>
+            <li><b>{Math.round(total / 60)}<small>{t('min')}</small></b><span>{t('d’entraînement au total')}</span></li>
           </ul>
         </motion.div>
 
-        <div className="profil" role="group" aria-label="Ton profil">
-          <span>Ton profil<small>Le personnage des aperçus et les programmes conseillés s’adaptent.</small></span>
+        <div className="profil" role="group" aria-label={t('Ton profil')}>
+          <span>{t('Ton profil')}<small>{t('Le personnage des aperçus et les programmes conseillés s’adaptent.')}</small></span>
           <div className="profil-choix">
-            {[['H', 'Homme'], ['F', 'Femme']].map(([v, t]) => (
+            {[['H', 'Homme'], ['F', 'Femme']].map(([v, nom]) => (
               <button key={v} className={profil === v ? 'on' : ''} aria-pressed={profil === v} onClick={() => choisirProfil(v)}>
                 {profil === v && <motion.i layoutId="profil-pill" transition={{ type: 'spring', stiffness: 400, damping: 32 }} />}
-                <b>{t}</b>
+                <b>{t(nom)}</b>
               </button>
             ))}
           </div>
@@ -153,23 +160,23 @@ export default function Espace() {
 
         {e3d === 'absent' && (
           <p className="esp-alerte" role="status">
-            <b>Les aperçus 3D ne peuvent pas s’afficher.</b> Ton navigateur a désactivé l’affichage 3D. Ferme-le complètement puis rouvre-le, ou ouvre le site dans un autre navigateur. Tes programmes et le chrono fonctionnent normalement.
+            <b>{t('Les aperçus 3D ne peuvent pas s’afficher.')}</b> {t('Ton navigateur a désactivé l’affichage 3D. Ferme-le complètement puis rouvre-le, ou ouvre le site dans un autre navigateur. Tes programmes et le chrono fonctionnent normalement.')}
           </p>
         )}
 
         <div className="esp-head">
-          <h2>Tes programmes</h2>
+          <h2>{t('Tes programmes')}</h2>
           <div className="esp-filtres">
-            <div className="chips" role="group" aria-label="Objectif">
-              <small>Objectif</small>
+            <div className="chips" role="group" aria-label={t('Objectif')}>
+              <small>{t('Objectif')}</small>
               {objectifs.map((o) => (
-                <button key={o} className={filtre === o ? 'on' : ''} aria-pressed={filtre === o} onClick={() => setFiltre(o)}>{o}</button>
+                <button key={o} className={filtre === o ? 'on' : ''} aria-pressed={filtre === o} onClick={() => setFiltre(o)}>{o === 'Tous' ? t(o) : etat.programmes.find((p) => p.cle === o).objectif}</button>
               ))}
             </div>
-            <div className="chips" role="group" aria-label="Niveau">
-              <small>Niveau</small>
+            <div className="chips" role="group" aria-label={t('Niveau')}>
+              <small>{t('Niveau')}</small>
               {['Tous', 'Débutant', 'Intermédiaire', 'Avancé'].map((o) => (
-                <button key={o} className={niv === o ? 'on' : ''} aria-pressed={niv === o} onClick={() => setNiv(o)}>{o}</button>
+                <button key={o} className={niv === o ? 'on' : ''} aria-pressed={niv === o} onClick={() => setNiv(o)}>{t(o)}</button>
               ))}
             </div>
           </div>
@@ -190,7 +197,7 @@ export default function Espace() {
                 transition={{ duration: 0.4, ease: EASE, delay: Math.min(i, 8) * 0.03 }}
               >
                 <button className="prog-card" onClick={() => setOuvert(p)}>
-                  {p.pour === profil && <span className="prog-reco">Conseillé pour toi</span>}
+                  {p.pour === profil && <span className="prog-reco">{t('Conseillé pour toi')}</span>}
                   <span className="prog-top">
                     <span className="prog-tag">{p.objectif}</span>
                     <Niveau niveau={p.niveau} />
@@ -207,13 +214,13 @@ export default function Espace() {
                     {p.muscles.length > 3 && <i className="plus">+{p.muscles.length - 3}</i>}
                   </span>
                   <span className="prog-meta">
-                    <span><b>{p.minutes}</b> min</span>
-                    <span><b>{p.exercices.length}</b> exercices</span>
-                    <span><b>{series(p)}</b> séries</span>
+                    <span><b>{p.minutes}</b> {t('min')}</span>
+                    <span><b>{p.exercices.length}</b> {t('exercices')}</span>
+                    <span><b>{series(p)}</b> {t('séries')}</span>
                     <span className="prog-mat">{p.materiel}</span>
                   </span>
                   <span className="prog-go">
-                    {faits(p.id) > 0 ? `Fait ${faits(p.id)} fois · ` : ''}Voir les exercices <IconArrow />
+                    {faits(p.id) > 0 ? t('Fait {n} fois · ', { n: faits(p.id) }) : ''}{t('Voir les exercices')} <IconArrow />
                   </span>
                 </button>
               </motion.li>
@@ -222,18 +229,18 @@ export default function Espace() {
         </motion.ul>
         </GelContext.Provider>
         {liste.length === 0 && (
-          <p className="esp-vide">Aucun programme pour ce choix. Essaie un autre objectif ou un autre niveau.</p>
+          <p className="esp-vide">{t('Aucun programme pour ce choix. Essaie un autre objectif ou un autre niveau.')}</p>
         )}
 
         {histo.length > 0 && (
           <section className="esp-histo">
-            <h2>Dernières séances</h2>
+            <h2>{t('Dernières séances')}</h2>
             <ul>
               {histo.slice(0, 5).map((h) => (
                 <li key={h.le}>
-                  <span>{new Date(h.le).toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' })}</span>
-                  <b>{h.titre}</b>
-                  <em>{fmt(h.sec)}</em>
+                  <span>{new Date(h.le).toLocaleDateString(locale, { weekday: 'long', day: 'numeric', month: 'long' })}</span>
+                  <b>{programmes.find((p) => p.id === h.id)?.titre ?? h.titre}</b>
+                  <em dir="ltr">{fmt(h.sec)}</em>
                 </li>
               ))}
             </ul>
@@ -255,7 +262,7 @@ export default function Espace() {
               transition={{ duration: 0.4, ease: EASE }}
               onClick={(e) => e.stopPropagation()}
             >
-              <button className="sheet-x" onClick={() => setOuvert(null)} aria-label="Fermer">✕</button>
+              <button className="sheet-x" onClick={() => setOuvert(null)} aria-label={t('Fermer')}>✕</button>
               <span className="prog-top">
                 <span className="prog-tag">{ouvert.objectif}</span>
                 <Niveau niveau={ouvert.niveau} />
@@ -277,13 +284,13 @@ export default function Espace() {
                       <small>{ex.conseil}</small>
                     </div>
                     <span>
-                      {ex.series} × {ex.sec ? fmt(ex.sec) : ex.reps}
-                      {ex.repos > 0 && <em>repos {ex.repos}s</em>}
+                      <bdi>{ex.series} × {ex.sec ? fmt(ex.sec) : ex.reps}</bdi>
+                      {ex.repos > 0 && <em>{t('repos {n}s', { n: ex.repos })}</em>}
                     </span>
                   </li>
                 ))}
               </ol>
-              <button className="btn wide" onClick={() => setSeance(ouvert)}>Démarrer la séance <IconArrow /></button>
+              <button className="btn wide" onClick={() => setSeance(ouvert)}>{t('Démarrer la séance')} <IconArrow /></button>
             </motion.div>
           </motion.div>
         )}

@@ -1,12 +1,14 @@
 'use client';
 import { motion } from 'motion/react';
 import { KIDS, wa } from '@/lib/data';
+import { useT } from '@/lib/i18n';
 import { EASE, IconArrow, Reveal, SectionHead } from './ui';
 
 export default function Kids() {
+  const { t } = useT();
   return (
     <section className="sec kids-sec" id="kids">
-      <SectionHead no="04" title="Planning" accent="kids" note="Le week-end · 50 DT / mois." />
+      <SectionHead no="04" title={t('Planning§kids')} accent={t('kids')} note={t('Le week-end · 50 DT / mois.')} />
       <div className="kids">
         {KIDS.map((k, i) => (
           <motion.article
@@ -18,18 +20,18 @@ export default function Kids() {
             viewport={{ once: true, margin: '-10% 0px' }}
             transition={{ duration: 0.8, ease: EASE, delay: i * 0.12 }}
           >
-            <h3>{k.jour}</h3>
+            <h3>{t(k.jour)}</h3>
             <ul>
               {k.cours.map(([h, n]) => (
-                <li key={h}><time>{h}</time><b>{n}</b></li>
+                <li key={h}><time>{h}</time><b>{t(n)}</b></li>
               ))}
             </ul>
           </motion.article>
         ))}
         <Reveal className="kids-cta" delay={0.2}>
-          <p>Gymnastique, taekwondo ou boxe : une activité au choix, chaque week-end.</p>
+          <p>{t('Gymnastique, taekwondo ou boxe : une activité au choix, chaque week-end.')}</p>
           <a className="btn" href={wa('je veux inscrire mon enfant aux activités kids.')} target="_blank" rel="noopener">
-            Inscrire mon enfant <IconArrow />
+            {t('Inscrire mon enfant')} <IconArrow />
           </a>
         </Reveal>
       </div>

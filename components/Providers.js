@@ -4,6 +4,7 @@ import { usePathname } from 'next/navigation';
 import Lenis from 'lenis';
 import { AnimatePresence, MotionConfig, motion, useMotionValue, useSpring } from 'motion/react';
 import Loader, { ReadyContext } from './Loader';
+import { LangueProvider } from '@/lib/i18n';
 
 function CursorGlow() {
   const x = useMotionValue(-600);
@@ -29,11 +30,13 @@ export default function Providers({ children }) {
   }, []);
 
   return (
+    <LangueProvider>
     <MotionConfig reducedMotion="user">
       <CursorGlow />
       <div className="grain" aria-hidden />
       <AnimatePresence>{loading && <Loader key="loader" onDone={() => setLoading(false)} />}</AnimatePresence>
       <ReadyContext.Provider value={!loading}>{children}</ReadyContext.Provider>
     </MotionConfig>
+    </LangueProvider>
   );
 }

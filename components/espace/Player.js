@@ -3,6 +3,7 @@ import { useEffect, useReducer, useRef } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { EASE } from '../ui';
 import Figure from './Figure';
+import { useT } from '@/lib/i18n';
 
 export const fmt = (s) => {
   const t = Math.max(0, Math.floor(s));
@@ -62,6 +63,7 @@ function reduire(st, a, prog) {
 export default function Player({ prog, onFinish, onClose }) {
   const [st, dispatch] = useReducer((s, a) => reduire(s, a, prog), DEPART);
   const audio = useRef(null);
+  const { t } = useT();
   const veille = useRef(null);
   const enregistre = useRef(false);
   const ex = prog.exercices[st.i];
@@ -161,7 +163,7 @@ export default function Player({ prog, onFinish, onClose }) {
       data-lenis-prevent
       role="dialog"
       aria-modal="true"
-      aria-label={`Séance : ${prog.titre}`}
+      aria-label={t('Séance : {titre}', { titre: prog.titre })}
       initial={{ opacity: 0, y: 40 }}
       animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0, y: 40 }}
@@ -170,25 +172,25 @@ export default function Player({ prog, onFinish, onClose }) {
       <header className="pl-top">
         <div>
           <small>{prog.titre}</small>
-          <b>{fmt(st.elapsed)}</b>
+          <b dir="ltr">{fmt(st.elapsed)}</b>
         </div>
         <span className={`pl-state${st.running ? ' on' : ''}`}>
-          <i />{st.phase === 'fin' ? 'Terminé' : st.running ? 'En cours' : st.phase === 'pret' ? 'Prêt' : 'En pause'}
+          <i />{t(st.phase === 'fin' ? 'Terminé' : st.running ? 'En cours' : st.phase === 'pret' ? 'Prêt' : 'En pause')}
         </span>
-        <button className="pl-x" onClick={onClose} aria-label="Quitter la séance">✕</button>
+        <button className="pl-x" onClick={onClose} aria-label={t('Quitter la séance')}>✕</button>
       </header>
 
       <div className="pl-bar"><motion.i animate={{ scaleX: avance }} transition={{ duration: 0.5, ease: EASE }} /></div>
 
       {st.phase === 'fin' ? (
         <motion.div className="pl-fin" initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 0.6, ease: EASE }}>
-          <small>Séance terminée</small>
-          <h2>Stronger than <em>yesterday</em></h2>
-          <p className="pl-fin-t">{fmt(st.elapsed)}</p>
-          <p>{prog.titre} · {totalSeries} séries. Enregistrée dans ton espace.</p>
+          <small>{t('Séance terminée')}</small>
+          <h2 dir="ltr">Stronger than <em>yesterday</em></h2>
+          <p className="pl-fin-t" dir="ltr">{fmt(st.elapsed)}</p>
+          <p>{t('{titre} · {n} séries. Enregistrée dans ton espace.', { titre: prog.titre, n: totalSeries })}</p>
           <div className="btns">
-            <button className="btn" onClick={onClose}>Retour à mes programmes</button>
-            <button className="btn ghost" onClick={() => dispatch({ type: 'encore' })}>Recommencer</button>
+            <button className="btn" onClick={onClose}>{t('Retour à mes programmes')}</button>
+            <button className="btn ghost" onClick={() => dispatch({ type: 'encore' })}>{t('Recommencer')}</button>
           </div>
         </motion.div>
       ) : (
@@ -207,24 +209,24 @@ export default function Player({ prog, onFinish, onClose }) {
                 <div className="pl-title-txt">
                 <small>
                   {st.phase === 'pret'
-                    ? `${prog.exercices.length} exercices · environ ${prog.minutes} min`
+                    ? t('{n} exercices · environ {m} min', { n: prog.exercices.length, m: prog.minutes })
                     : repos
-                      ? 'Repos'
-                      : `Exercice ${st.i + 1} / ${prog.exercices.length} · série ${st.s + 1} / ${ex.series}`}
+                      ? t('Repos')
+                      : t('Exercice {i} / {n} · série {s} / {t}', { i: st.i + 1, n: prog.exercices.length, s: st.s + 1, t: ex.series })}
                 </small>
-                <h2>{st.phase === 'pret' ? 'Prêt ?' : repos ? 'Récupère' : ex.nom}</h2>
+                <h2>{st.phase === 'pret' ? t('Prêt ?') : repos ? t('Récupère') : ex.nom}</h2>
                 <p>
                   {st.phase === 'pret'
-                    ? `On commence par : ${prog.exercices[0].nom}.`
+                    ? t('On commence par : {nom}.', { nom: prog.exercices[0].nom })
                     : repos
-                      ? `Ensuite : ${st.s < ex.series - 1 ? `${ex.nom}, série ${st.s + 2}` : suivant?.nom}`
+                      ? t('Ensuite : {x}', { x: st.s < ex.series - 1 ? t('{nom}, série {n}', { nom: ex.nom, n: st.s + 2 }) : suivant?.nom })
                       : ex.conseil}
                 </p>
                 </div>
               </motion.div>
             </AnimatePresence>
 
-            <div className="pl-ring">
+            <div className="pl-ring" dir="ltr">
               <svg viewBox="0 0 300 300" aria-hidden>
                 <circle cx="150" cy="150" r={R} />
                 <circle cx="150" cy="150" r={R} className="arc" strokeDasharray={C} strokeDashoffset={C * (1 - part)} />
@@ -233,36 +235,36 @@ export default function Player({ prog, onFinish, onClose }) {
                 {st.phase === 'pret' ? (
                   <b className="go">GO</b>
                 ) : st.left !== null ? (
-                  <><b>{fmt(Math.ceil(st.left))}</b><span>{repos ? 'de repos' : 'd’effort'}</span></>
+                  <><b>{fmt(Math.ceil(st.left))}</b><span>{t(repos ? 'de repos' : 'd’effort')}</span></>
                 ) : (
-                  <><b>{ex.reps}</b><span>répétitions</span></>
+                  <><b>{ex.reps}</b><span>{t('répétitions')}</span></>
                 )}
               </div>
             </div>
 
             <div className="pl-ctrl">
-              <button className="pl-side" onClick={() => dispatch({ type: 'aller', i: st.i - 1 })} disabled={st.phase === 'pret' || st.i === 0} aria-label="Exercice précédent">‹</button>
-              <motion.button className="pl-play" onClick={toggle} whileTap={{ scale: 0.92 }} aria-label={st.running ? 'Mettre en pause' : 'Démarrer'}>
+              <button className="pl-side" onClick={() => dispatch({ type: 'aller', i: st.i - 1 })} disabled={st.phase === 'pret' || st.i === 0} aria-label={t('Exercice précédent')}>‹</button>
+              <motion.button className="pl-play" onClick={toggle} whileTap={{ scale: 0.92 }} aria-label={t(st.running ? 'Mettre en pause' : 'Démarrer')}>
                 {st.running ? (
                   <svg viewBox="0 0 24 24" width="34" height="34" fill="currentColor" aria-hidden><rect x="5" y="4" width="5" height="16" rx="1.5" /><rect x="14" y="4" width="5" height="16" rx="1.5" /></svg>
                 ) : (
                   <svg viewBox="0 0 24 24" width="34" height="34" fill="currentColor" aria-hidden><path d="M7 4.500v15a1 1 0 0 0 1.500.900l12.500-7.500a1 1 0 0 0 0-1.800L8.500 3.600A1 1 0 0 0 7 4.500Z" /></svg>
                 )}
               </motion.button>
-              <button className="pl-side" onClick={() => dispatch({ type: 'aller', i: st.i + 1 })} disabled={st.phase === 'pret' || st.i >= prog.exercices.length - 1} aria-label="Exercice suivant">›</button>
+              <button className="pl-side" onClick={() => dispatch({ type: 'aller', i: st.i + 1 })} disabled={st.phase === 'pret' || st.i >= prog.exercices.length - 1} aria-label={t('Exercice suivant')}>›</button>
             </div>
 
             <div className="pl-actions">
-              {st.phase === 'pret' && <span className="pl-hint">Appuie sur ▶ pour lancer le chrono.</span>}
+              {st.phase === 'pret' && <span className="pl-hint">{t('Appuie sur ▶ pour lancer le chrono.')}</span>}
               {st.phase === 'work' && (
                 <button className="btn" onClick={() => dispatch({ type: 'fait' })}>
-                  {st.left === null ? 'Série terminée ✓' : 'Passer'}
+                  {t(st.left === null ? 'Série terminée ✓' : 'Passer')}
                 </button>
               )}
               {repos && (
                 <>
-                  <button className="btn" onClick={() => dispatch({ type: 'fait' })}>Passer le repos</button>
-                  <button className="btn ghost" onClick={() => dispatch({ type: 'plus' })}>+ 15 s</button>
+                  <button className="btn" onClick={() => dispatch({ type: 'fait' })}>{t('Passer le repos')}</button>
+                  <button className="btn ghost" onClick={() => dispatch({ type: 'plus' })}>{t('+ 15 s')}</button>
                 </>
               )}
             </div>
@@ -274,7 +276,7 @@ export default function Player({ prog, onFinish, onClose }) {
                 <button onClick={() => dispatch({ type: 'aller', i })} disabled={st.phase === 'pret'}>
                   <i>{st.phase !== 'pret' && i < st.i ? '✓' : i + 1}</i>
                   <span>{e.nom}</span>
-                  <em>{e.series} × {e.sec ? fmt(e.sec) : e.reps}</em>
+                  <em><bdi>{e.series} × {e.sec ? fmt(e.sec) : e.reps}</bdi></em>
                 </button>
               </li>
             ))}

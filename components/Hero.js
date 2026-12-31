@@ -2,13 +2,14 @@
 import { useRef } from 'react';
 import { motion, useScroll, useTransform } from 'motion/react';
 import { CONFIG } from '@/lib/data';
+import { useT } from '@/lib/i18n';
 import { nextClass, openState, useClock } from '@/lib/useClock';
 import { useReady } from './Loader';
 import { EASE, IconArrow } from './ui';
 
 function Line({ text, className, delay, play }) {
   return (
-    <span className={`h-line ${className || ''}`} aria-hidden>
+    <span className={`h-line ${className || ''}`} dir="ltr" aria-hidden>
       {text.split('').map((ch, i) => (
         <motion.span
           key={i}
@@ -40,7 +41,9 @@ export default function Hero() {
 
   const play = useReady(); // l'entrée attend la fin de l'écran de chargement
   const now = useClock();
-  const etat = openState(now);
+  const tr = useT();
+  const { t } = tr;
+  const etat = openState(now, tr);
   const next = nextClass(now);
 
   return (
@@ -70,7 +73,7 @@ export default function Hero() {
           animate={play ? { opacity: 1, x: 0 } : undefined}
           transition={{ duration: 0.6, ease: EASE }}
         >
-          <i /> Salle de sport · Grombalia
+          <i /> {t('Salle de sport · Grombalia')}
         </motion.p>
 
         <h1 aria-label="Stronger than yesterday">
@@ -88,9 +91,9 @@ export default function Hero() {
                 whileHover={{ rotate: 0, scale: 1.04 }}
                 transition={{ type: 'spring', stiffness: 220, damping: 18 }}
               >
-                <small>Prochain cours · {next.quand}</small>
-                <b><em>{next.heure}</em> {next.cours}</b>
-                {next.coach && <span>avec {next.coach}</span>}
+                <small>{t('Prochain cours · {quand}', { quand: t(next.quand) })}</small>
+                <b><em>{next.heure}</em> {t(next.cours)}</b>
+                {next.coach && <span>{t('avec {coach}', { coach: t(next.coach) })}</span>}
               </motion.a>
             )}
           </span>
@@ -105,20 +108,19 @@ export default function Hero() {
         >
           <div>
             <p>
-              Musculation, cours collectifs, spinning, boxe, pilates et activités pour les enfants.
-              Réserve ta place en un clic.
+              {t('Musculation, cours collectifs, spinning, boxe, pilates et activités pour les enfants. Réserve ta place en un clic.')}
             </p>
             <div className="btns">
               <a className="btn" href={CONFIG.spinningForm} target="_blank" rel="noopener">
-                Réserver le spinning <IconArrow />
+                {t('Réserver le spinning')} <IconArrow />
               </a>
-              <a className="btn ghost" href="#coach">Coach privé</a>
+              <a className="btn ghost" href="#coach">{t('Coach privé')}</a>
             </div>
           </div>
           <ul className="stats">
-            <li><b>25</b><span>cours par semaine</span></li>
-            <li><b>7j/7</b><span>{etat ? etat.text : 'ouvert toute la semaine'}</span></li>
-            <li><b>50<small>DT</small></b><span>pour commencer</span></li>
+            <li><b>25</b><span>{t('cours par semaine')}</span></li>
+            <li><b>{t('7j/7')}</b><span>{etat ? etat.text : t('ouvert toute la semaine')}</span></li>
+            <li><b>50<small>{t('DT')}</small></b><span>{t('pour commencer')}</span></li>
           </ul>
         </motion.div>
       </motion.div>

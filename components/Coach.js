@@ -2,6 +2,7 @@
 import { useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { COACHS, CONFIG, JOURS, ORDRE } from '@/lib/data';
+import { useT } from '@/lib/i18n';
 import { EASE, IconWa, Reveal, SectionHead } from './ui';
 
 const OBJECTIFS = ['Perte de poids', 'Prise de masse', 'Remise en forme', 'Préparation physique', 'Boxe', 'Autre'];
@@ -9,13 +10,14 @@ const HEURES = ['Matin (7h – 12h)', 'Après-midi (12h – 17h)', 'Soir (17h �
 
 function Chips({ items, value, onPick, label }) {
   const multi = Array.isArray(value);
+  const { t } = useT();
   return (
     <div className="chips" role="group" aria-label={label}>
       {items.map((it) => {
         const on = multi ? value.includes(it) : value === it;
         return (
           <motion.button type="button" key={it} className={on ? 'on' : ''} aria-pressed={on} whileTap={{ scale: 0.92 }} onClick={() => onPick(it)}>
-            {it}
+            {t(it)}
           </motion.button>
         );
       })}
@@ -30,6 +32,7 @@ export default function Coach() {
   const [jours, setJours] = useState([]);
   const [heure, setHeure] = useState(HEURES[2]);
   const [err, setErr] = useState('');
+  const { t } = useT();
 
   const pick = (c) => {
     setCoach(c.nom);
@@ -51,10 +54,10 @@ export default function Coach() {
 
   return (
     <section className="sec" id="coach">
-      <SectionHead no="05" title="Coach" accent="privé" note="Un programme rien que pour toi." />
+      <SectionHead no="05" title={t('Coach§titre')} accent={t('privé')} note={t('Un programme rien que pour toi.')} />
 
       <div className="coach">
-        <div className="coach-grid" role="group" aria-label="Ton coach">
+        <div className="coach-grid" role="group" aria-label={t('Ton coach')}>
           {COACHS.map((c, i) => (
             <motion.button
               type="button"
@@ -70,7 +73,7 @@ export default function Coach() {
               whileTap={{ scale: 0.97 }}
             >
               <img src={c.img} alt={`Coach ${c.nom}`} width="400" height="400" loading="lazy" />
-              <span className="coach-name"><b>{c.nom}</b><small>{c.role}</small></span>
+              <span className="coach-name"><b>{t(c.nom)}</b><small>{t(c.role)}</small></span>
               <AnimatePresence>
                 {coach === c.nom && (
                   <motion.span
@@ -90,31 +93,31 @@ export default function Coach() {
 
         <Reveal as="form" className="form" delay={0.1} onSubmit={submit} noValidate>
           <p className="form-lead">
-            Choisis ton coach, ton objectif et tes disponibilités : on te confirme ta première séance sur WhatsApp.
+            {t('Choisis ton coach, ton objectif et tes disponibilités : on te confirme ta première séance sur WhatsApp.')}
           </p>
 
-          <label htmlFor="cfNom">Nom et prénom</label>
-          <input id="cfNom" value={nom} onChange={(e) => setNom(e.target.value)} maxLength={60} placeholder="Ex : Sami Ben Ali" autoComplete="name" />
+          <label htmlFor="cfNom">{t('Nom et prénom')}</label>
+          <input id="cfNom" value={nom} onChange={(e) => setNom(e.target.value)} maxLength={60} placeholder={t('Ex : Sami Ben Ali')} autoComplete="name" />
 
-          <label>Objectif</label>
-          <Chips items={OBJECTIFS} value={objectif} onPick={setObjectif} label="Objectif" />
+          <label>{t('Objectif')}</label>
+          <Chips items={OBJECTIFS} value={objectif} onPick={setObjectif} label={t('Objectif')} />
 
-          <label>Jours préférés</label>
-          <Chips items={ORDRE.map((d) => JOURS[d])} value={jours} onPick={toggleJour} label="Jours préférés" />
+          <label>{t('Jours préférés')}</label>
+          <Chips items={ORDRE.map((d) => JOURS[d])} value={jours} onPick={toggleJour} label={t('Jours préférés')} />
 
-          <label>Heure préférée</label>
-          <Chips items={HEURES} value={heure} onPick={setHeure} label="Heure préférée" />
+          <label>{t('Heure préférée')}</label>
+          <Chips items={HEURES} value={heure} onPick={setHeure} label={t('Heure préférée')} />
 
           <AnimatePresence>
             {err && (
               <motion.p className="err" role="alert" initial={{ opacity: 0, x: -12 }} animate={{ opacity: 1, x: [0, -6, 6, -3, 0] }} exit={{ opacity: 0 }}>
-                {err}
+                {t(err)}
               </motion.p>
             )}
           </AnimatePresence>
 
           <button className="btn wide" type="submit">
-            <IconWa /> Envoyer ma demande{coach ? ` à ${coach}` : ''}
+            <IconWa /> {t('Envoyer ma demande')}{coach ? t(' à {coach}', { coach: t(coach) }) : ''}
           </button>
         </Reveal>
       </div>
