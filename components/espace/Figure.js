@@ -1,7 +1,7 @@
 'use client';
 import { createContext, useContext, useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { createPortal } from 'react-dom';
-import { useInView, useReducedMotion } from 'motion/react';
+import { useInView } from 'motion/react';
 import catalogue from '@/lib/apercus.json';
 import { useT } from '@/lib/i18n';
 import { ERREURS_TN, MUSCLES_TN } from '@/lib/apercus-tn';
@@ -136,7 +136,9 @@ export default function Figure({ anim, className = '', pause = false, label, lou
   const toile = useRef(null);
   const gel = useContext(GelContext);
   const visible = useInView(box, { margin: '60px' });
-  const calme = useReducedMotion();
+  // Le mouvement est ici le contenu lui-même (il montre l'exercice) : il joue même si l'appareil
+  // demande moins d'animations. Ce réglage reste respecté pour les effets décoratifs du site.
+  const calme = false;
   const [ouverte, setOuverte] = useState(false);
 
   const e3d = useDessin(toile, { anim, sexe, actif: visible && !pause && !ouverte && !gel, calme, montre: visible });
@@ -162,7 +164,9 @@ const VUES = [['Face', 0], ['Trois-quarts', 0.75], ['Profil', Math.PI / 2], ['Do
 
 // Grand aperçu : vitesse au choix, et on tourne autour du personnage en glissant (souris ou doigt).
 function Loupe({ anim, label, sexe, onClose }) {
-  const calme = useReducedMotion();
+  // Le mouvement est ici le contenu lui-même (il montre l'exercice) : il joue même si l'appareil
+  // demande moins d'animations. Ce réglage reste respecté pour les effets décoratifs du site.
+  const calme = false;
   const { t, lang } = useT();
   // le catalogue est en anglais : traduit en français et en tunisien
   const muscle = (n) => (lang === 'en' ? n : (lang === 'tn' ? MUSCLES_TN[n] : MUSCLES[n]) ?? n);

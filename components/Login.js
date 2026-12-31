@@ -1,5 +1,5 @@
 'use client';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { CountUp, EASE, IconArrow } from './ui';
 import { joursRestants, useT } from '@/lib/i18n';
@@ -21,11 +21,25 @@ export default function Login({ onSuccess, lien = true }) {
     } catch {}
   }, []);
 
+  // Sur téléphone, le résultat est sous le formulaire : après la réponse, l'écran descend jusqu'à lui.
+  const res = useRef(null);
+  const resultat = etat?.abo || etat?.msg;
+  useEffect(() => {
+    if (!resultat || !res.current || !window.matchMedia('(max-width: 800px)').matches) return;
+    const id = setTimeout(() => {
+      const r = res.current.getBoundingClientRect();
+      const calme = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      window.scrollTo({ top: window.scrollY + r.top - Math.max(84, (window.innerHeight - r.height) / 2), behavior: calme ? 'auto' : 'smooth' });
+    }, 120);
+    return () => clearTimeout(id);
+  }, [resultat]);
+
   const submit = async (e) => {
     e.preventDefault();
     const m = mat.trim();
     const n = nom.trim();
     if (!m || !n) { setEtat({ msg: 'Écris ton matricule et ton nom.' }); return; }
+    document.activeElement?.blur?.(); // referme le clavier du téléphone
     setEtat({ loading: true });
     try {
       const r = await fetch('/api/login', {
@@ -59,7 +73,7 @@ export default function Login({ onSuccess, lien = true }) {
         <p className="form-note">{t('Réservé aux adhérents. Tes programmes s’ouvrent seulement avec ton matricule et ton nom.')}</p>
       </form>
 
-      <div className="abo-res" aria-live="polite">
+      <div className="abo-res" ref={res} aria-live="polite">
         <AnimatePresence mode="wait">
           {d ? (
             <motion.div key="ok" className={`ring${d.actif ? '' : ' fin'}`} initial={{ opacity: 0, scale: 0.85 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.5, ease: EASE }}>
