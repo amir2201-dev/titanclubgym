@@ -35,6 +35,23 @@ function secours() {
     .then((mod) => { scene = mod.chargerImages(); dire('images'); })
     .catch(() => dire('absent'));
 }
+// Moteur 3D du site lui-même (sans WebGL), pour le grand aperçu quand le navigateur a coupé la 3D.
+// Il n'est téléchargé que lorsqu'on ouvre un grand aperçu dans ce cas.
+let logiciel = null, etatLogiciel = 'non';
+const abonnesL = new Set();
+function useLogiciel(voulu) {
+  useEffect(() => {
+    if (!voulu || etatLogiciel !== 'non') return;
+    etatLogiciel = 'charge';
+    import('@/lib/scene3d')
+      .then((mod) => mod.chargerScene(true))
+      .then((s) => { logiciel = s; etatLogiciel = 'pret'; }, () => { etatLogiciel = 'echec'; })
+      .then(() => abonnesL.forEach((f) => f()));
+  }, [voulu]);
+  const e = useSyncExternalStore((f) => { abonnesL.add(f); return () => abonnesL.delete(f); }, () => etatLogiciel, () => 'non');
+  return voulu && e === 'pret' ? logiciel : null;
+}
+
 export function useEtat3d() {
   useEffect(() => { lancer3d(); }, []);
   return useSyncExternalStore((f) => { abonnes.add(f); return () => abonnes.delete(f); }, () => etat, () => 'attente');
@@ -73,7 +90,7 @@ function inscrire(f) {
 }
 
 // Affiche le mouvement en continu dans le canevas « toile ». « commande » (objet modifiable) donne la vitesse et l'angle de vue.
-function useDessin(toile, { anim, sexe, actif, calme, commande, prioritaire = false, montre = true }) {
+function useDessin(toile, { anim, sexe, actif, calme, commande, prioritaire = false, montre = true, moteur = null }) {
   const e3d = useEtat3d();
   const temps = useRef(0);
   const [pret, setPret] = useState(null); // « mouvement-profil » dont les fichiers 3D sont arrivés
@@ -84,15 +101,16 @@ function useDessin(toile, { anim, sexe, actif, calme, commande, prioritaire = fa
     const cote = Math.min(820, Math.max(120, Math.round(c.clientWidth * Math.min(window.devicePixelRatio || 1, 2))));
     if (c.width !== cote) { c.width = cote; c.height = cote; }
     const ctx = c.getContext('2d');
-    const tracer = () => scene.rendre(ctx, cote, anim, calme ? 0.25 : temps.current / duree(anim), sexe, { lacet: commande?.angle ?? null, erreur: commande?.erreur ?? null, faux: commande?.faux ?? false });
+    const sc = moteur || scene; // « moteur » : le moteur logiciel du grand aperçu, s'il est prêt
+    const tracer = () => sc.rendre(ctx, cote, anim, calme ? 0.25 : temps.current / duree(anim), sexe, { lacet: commande?.angle ?? null, erreur: commande?.erreur ?? null, faux: commande?.faux ?? false });
     let vivant = true;
-    if (!tracer()) scene.preparer(anim, sexe).then(() => { if (vivant) { tracer(); setPret(`${anim}-${sexe}`); } }, () => {});
+    if (!tracer()) sc.preparer(anim, sexe).then(() => { if (vivant) { tracer(); setPret(`${anim}-${sexe}`); } }, () => {});
     else setPret(`${anim}-${sexe}`);
     if (commande) commande.retracer = tracer;
     if (calme || !actif) return () => { vivant = false; };
     const quitter = inscrire({ prioritaire, vu: 0, avancer: (dt, dessine) => { temps.current += dt * (commande?.vitesse ?? 1); if (dessine) tracer(); } });
     return () => { vivant = false; quitter(); };
-  }, [toile, anim, sexe, actif, calme, commande, prioritaire, montre, e3d]);
+  }, [toile, anim, sexe, actif, calme, commande, prioritaire, montre, e3d, moteur]);
   return (e3d === '3d' || e3d === 'images') && pret !== `${anim}-${sexe}` ? 'charge' : e3d === 'images' ? '3d' : e3d;
 }
 
@@ -159,13 +177,15 @@ function Loupe({ anim, label, sexe, onClose }) {
   commande.angle = angle;
   commande.erreur = erreur ? { id: erreur[0], region: erreur[1] } : null;
   commande.faux = Boolean(erreur) && faux;
-  const conseillee = () => scene?.vue(anim, sexe, commande.erreur) ?? fiche?.vue ?? 0.7;
+  const brut = useEtat3d();
+  const moteur = useLogiciel(brut === 'images');
+  const conseillee = () => (moteur || scene)?.vue(anim, sexe, commande.erreur) ?? fiche?.vue ?? 0.7;
   const tourner = (d) => setAngle((a) => (a ?? conseillee()) + d);
   const choisir = (e) => { setErreur(e); setFaux(true); setAngle(null); };
   const toile = useRef(null);
   const prise = useRef(null);
 
-  const e3d = useDessin(toile, { anim, sexe, actif: true, calme, commande, prioritaire: true });
+  const e3d = useDessin(toile, { anim, sexe, actif: true, calme, commande, prioritaire: true, moteur });
   useEffect(() => { commande.retracer?.(); }, [angle, erreur, faux, commande]); // image fixe (animations réduites) : on la retrace quand l'angle change
 
   useEffect(() => {
@@ -189,7 +209,7 @@ function Loupe({ anim, label, sexe, onClose }) {
   };
   const meme = (a) => angle !== null && Math.abs((((angle - a) % (2 * Math.PI)) + 3 * Math.PI) % (2 * Math.PI) - Math.PI) < 0.03;
   const pret = e3d === '3d' || e3d === 'charge';
-  const simple = useEtat3d() === 'images'; // images enregistrées : on ne peut ni tourner ni montrer les erreurs
+  const simple = brut === 'images' && !moteur; // images enregistrées (le temps que le moteur du site arrive) : ni rotation ni erreurs
 
   return createPortal(
     <div className="loupe" data-lenis-prevent role="dialog" aria-modal="true" aria-label={label ? t('Aperçu : {label}', { label }) : t('Aperçu')} onClick={(e) => { e.stopPropagation(); if (e.target === e.currentTarget) onClose(); }}>

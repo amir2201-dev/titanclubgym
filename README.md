@@ -56,7 +56,7 @@ three.js a besoin que le navigateur sache afficher de la 3D (WebGL), ce qui est 
 
 ### Sans 3D : images de secours
 
-Si le navigateur du visiteur a coupé la 3D (WebGL), les aperçus jouent des images enregistrées du même mouvement (`public/apercus`, lues par `lib/scene2d.js`). On y perd seulement la rotation et les erreurs fréquentes.
+Si le navigateur du visiteur a coupé la 3D (WebGL), les aperçus jouent des images enregistrées du même mouvement (`public/apercus`, lues par `lib/scene2d.js`). Le grand aperçu, lui, reste une vraie 3D : il est dessiné par le moteur du site (`lib/rendu-logiciel.js`, sans WebGL), avec la rotation et les erreurs fréquentes.
 
 Après avoir ajouté ou changé un mouvement, refaire ces images : lancer le site (`npm run start`), puis `npm run apercus-images -- http://localhost:3000` (il faut Chrome sur le PC).
 

@@ -903,3 +903,17 @@ html[dir="rtl"] .badge { right: auto; left: 20px; }
 .installer-btns { grid-column: 1 / -1; display: flex; align-items: center; justify-content: flex-end; gap: 8px; }
 .installer-btns .btn { flex: 1; min-height: 44px; }
 .installer-x { min-height: 44px; padding: 0 18px; border-radius: 999px; border: 1px solid var(--line); color: #cfcfcf; font-size: 13.5px; font-weight: 700; }
+
+/* espace adhérent : les drapeaux restent ronds dans la barre du haut, et la barre tient sur un petit téléphone */
+.esp-top-r .langs button { flex: none; width: 32px; height: 32px; min-height: 0; padding: 0; border: 2px solid rgba(255, 255, 255, .16); border-radius: 50%; }
+.esp-top-r .langs button.on { border-color: var(--neon); }
+.esp-top .brand { flex: none; }
+.esp-top-r { flex: none; }
+@media (max-width: 560px) {
+  .esp-top { gap: 10px; }
+  .esp-top .brand span { display: none; }
+  .esp-top-r { gap: 8px; }
+  .esp-top-r .langs { gap: 6px; }
+  .esp-top-r button { padding-inline: 12px; }
+}
+@media (max-width: 350px) { .esp-top-r .langs button { width: 28px; height: 28px; } .esp-top-r button { font-size: 12.5px; padding-inline: 10px; } }
